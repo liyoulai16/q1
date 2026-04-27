@@ -27,7 +27,12 @@
           />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+          <el-select
+            v-model="searchForm.status"
+            placeholder="请选择状态"
+            clearable
+            style="width: 150px"
+          >
             <el-option label="正常" :value="1" />
             <el-option label="禁用" :value="0" />
           </el-select>
@@ -71,11 +76,20 @@
             {{ formatTime(scope.row.createTime) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right" align="center">
+        <el-table-column label="操作" width="320" fixed="right" align="center">
           <template #default="scope">
-            <el-button type="primary" link :icon="Edit" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button type="warning" link :icon="Lock" @click="handleResetPassword(scope.row)">重置密码</el-button>
-            <el-button type="danger" link :icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
+            <div class="action-buttons">
+              <el-button
+                :type="scope.row.status === 1 ? 'warning' : 'success'"
+                size="small"
+                @click="handleToggleStatus(scope.row)"
+              >
+                {{ scope.row.status === 1 ? '禁用' : '启用' }}
+              </el-button>
+              <el-button type="primary" size="small" @click="handleEdit(scope.row)">编辑</el-button>
+              <el-button type="info" size="small" @click="handleResetPassword(scope.row)">重置密码</el-button>
+              <el-button type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -561,6 +575,35 @@ const handleResetPasswordSubmit = async () => {
   })
 }
 
+const handleToggleStatus = async (row) => {
+  try {
+    const newStatus = row.status === 1 ? 0 : 1
+    const action = newStatus === 1 ? '启用' : '禁用'
+    
+    await ElMessageBox.confirm(`确定要${action}用户 "${row.username}" 吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+
+    const updateData = {
+      status: newStatus
+    }
+    const res = await updateUser(row.id, updateData)
+    if (res.code === 200) {
+      ElMessage.success(`${action}成功`)
+      fetchUsers()
+    } else {
+      ElMessage.error(res.message || `${action}失败`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('切换用户状态失败', error)
+      ElMessage.error('操作失败')
+    }
+  }
+}
+
 onMounted(() => {
   fetchUsers()
 })
@@ -614,6 +657,18 @@ onMounted(() => {
       display: flex;
       justify-content: flex-end;
       margin-top: 20px;
+    }
+
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+
+      .el-button {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
     }
   }
 
