@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: smart-office
+    name: dev_q1_q1
   profiles:
     active: dev
   
