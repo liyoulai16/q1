@@ -36,6 +36,12 @@ const routes = [
         name: 'Settings',
         component: () => import('@/views/settings/index.vue'),
         meta: { title: '个人设置', requiresAuth: true }
+      },
+      {
+        path: 'system/user',
+        name: 'UserManagement',
+        component: () => import('@/views/system/user/index.vue'),
+        meta: { title: '用户管理', requiresAuth: true }
       }
     ]
   }

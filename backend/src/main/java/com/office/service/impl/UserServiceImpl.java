@@ -2,12 +2,16 @@ package com.office.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.office.dto.ChangePasswordDTO;
+import com.office.dto.CreateUserDTO;
 import com.office.dto.LoginDTO;
 import com.office.dto.LoginResponseDTO;
 import com.office.dto.RegisterDTO;
+import com.office.dto.UpdateUserDTO;
 import com.office.dto.UpdateUserInfoDTO;
+import com.office.dto.UserQueryDTO;
 import com.office.entity.User;
 import com.office.exception.BusinessException;
 import com.office.mapper.UserMapper;
@@ -28,6 +32,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -214,5 +219,158 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         return count(new LambdaQueryWrapper<User>()
                 .eq(User::getPhone, phone)
                 .eq(User::getDeleted, 0)) > 0;
+    }
+
+    @Override
+    public Page<User> queryUsers(UserQueryDTO queryDTO) {
+        Page<User> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
+        
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getDeleted, 0);
+        
+        if (StringUtils.hasText(queryDTO.getUsername())) {
+            queryWrapper.like(User::getUsername, queryDTO.getUsername());
+        }
+        if (StringUtils.hasText(queryDTO.getNickname())) {
+            queryWrapper.like(User::getNickname, queryDTO.getNickname());
+        }
+        if (StringUtils.hasText(queryDTO.getEmail())) {
+            queryWrapper.like(User::getEmail, queryDTO.getEmail());
+        }
+        if (StringUtils.hasText(queryDTO.getPhone())) {
+            queryWrapper.like(User::getPhone, queryDTO.getPhone());
+        }
+        if (queryDTO.getStatus() != null) {
+            queryWrapper.eq(User::getStatus, queryDTO.getStatus());
+        }
+        
+        queryWrapper.orderByDesc(User::getCreateTime);
+        
+        return page(page, queryWrapper);
+    }
+
+    @Override
+    public User getUserById(Long id) {
+        User user = getById(id);
+        if (user == null || user.getDeleted() == 1) {
+            throw new BusinessException("用户不存在");
+        }
+        return user;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void createUser(CreateUserDTO createUserDTO) {
+        if (existsByUsername(createUserDTO.getUsername())) {
+            throw new BusinessException("用户名已存在");
+        }
+        
+        if (StringUtils.hasText(createUserDTO.getEmail()) 
+                && existsByEmail(createUserDTO.getEmail())) {
+            throw new BusinessException("邮箱已被注册");
+        }
+        
+        if (StringUtils.hasText(createUserDTO.getPhone()) 
+                && existsByPhone(createUserDTO.getPhone())) {
+            throw new BusinessException("手机号已被注册");
+        }
+        
+        User user = new User();
+        BeanUtils.copyProperties(createUserDTO, user);
+        user.setPassword(passwordEncoder.encode(createUserDTO.getPassword()));
+        user.setDeleted(0);
+        
+        save(user);
+        log.info("管理员创建用户 {} 成功", user.getUsername());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUser(Long id, UpdateUserDTO updateUserDTO) {
+        User user = getUserById(id);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+
+        if (StringUtils.hasText(updateUserDTO.getEmail()) 
+                && !updateUserDTO.getEmail().equals(user.getEmail())) {
+            if (existsByEmail(updateUserDTO.getEmail())) {
+                throw new BusinessException("邮箱已被其他用户使用");
+            }
+        }
+
+        if (StringUtils.hasText(updateUserDTO.getPhone()) 
+                && !updateUserDTO.getPhone().equals(user.getPhone())) {
+            if (existsByPhone(updateUserDTO.getPhone())) {
+                throw new BusinessException("手机号已被其他用户使用");
+            }
+        }
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, id);
+
+        if (updateUserDTO.getNickname() != null) {
+            updateWrapper.set(User::getNickname, updateUserDTO.getNickname());
+        }
+        if (updateUserDTO.getEmail() != null) {
+            updateWrapper.set(User::getEmail, updateUserDTO.getEmail());
+        }
+        if (updateUserDTO.getPhone() != null) {
+            updateWrapper.set(User::getPhone, updateUserDTO.getPhone());
+        }
+        if (updateUserDTO.getAvatar() != null) {
+            updateWrapper.set(User::getAvatar, updateUserDTO.getAvatar());
+        }
+        if (updateUserDTO.getStatus() != null) {
+            updateWrapper.set(User::getStatus, updateUserDTO.getStatus());
+        }
+        updateWrapper.set(User::getUpdateTime, LocalDateTime.now());
+
+        update(updateWrapper);
+        log.info("管理员更新用户 {} 成功", user.getUsername());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(Long id) {
+        User user = getUserById(id);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        
+        removeById(id);
+        log.info("管理员删除用户 {} 成功", user.getUsername());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUsers(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("用户ID列表不能为空");
+        }
+        
+        removeByIds(ids);
+        log.info("管理员批量删除用户 {} 成功", ids);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void resetPassword(Long id, String newPassword) {
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new BusinessException("密码长度至少为6位");
+        }
+        
+        User user = getUserById(id);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, id)
+                .set(User::getPassword, passwordEncoder.encode(newPassword))
+                .set(User::getUpdateTime, LocalDateTime.now());
+        
+        update(updateWrapper);
+        log.info("管理员重置用户 {} 密码成功", user.getUsername());
     }
 }
