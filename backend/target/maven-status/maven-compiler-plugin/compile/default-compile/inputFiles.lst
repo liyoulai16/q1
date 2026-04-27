@@ -7,6 +7,7 @@ D:\myproject\test1\q1\backend\src\main\java\com\office\controller\AuthController
 D:\myproject\test1\q1\backend\src\main\java\com\office\service\impl\UserServiceImpl.java
 D:\myproject\test1\q1\backend\src\main\java\com\office\SmartOfficeApplication.java
 D:\myproject\test1\q1\backend\src\main\java\com\office\exception\GlobalExceptionHandler.java
+D:\myproject\test1\q1\backend\src\main\java\com\office\config\BeanConfig.java
 D:\myproject\test1\q1\backend\src\main\java\com\office\dto\LoginResponseDTO.java
 D:\myproject\test1\q1\backend\src\main\java\com\office\dto\RegisterDTO.java
 D:\myproject\test1\q1\backend\src\main\java\com\office\service\UserService.java

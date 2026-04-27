@@ -1,10 +1,13 @@
 package com.office.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.office.dto.ChangePasswordDTO;
 import com.office.dto.LoginDTO;
 import com.office.dto.LoginResponseDTO;
 import com.office.dto.RegisterDTO;
+import com.office.dto.UpdateUserInfoDTO;
 import com.office.entity.User;
 import com.office.exception.BusinessException;
 import com.office.mapper.UserMapper;
@@ -21,6 +24,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -134,6 +138,81 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public boolean existsByEmail(String email) {
         return count(new LambdaQueryWrapper<User>()
                 .eq(User::getEmail, email)
+                .eq(User::getDeleted, 0)) > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUserInfo(String username, UpdateUserInfoDTO updateUserInfoDTO) {
+        User user = getByUsername(username);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+
+        if (StringUtils.hasText(updateUserInfoDTO.getEmail()) 
+                && !updateUserInfoDTO.getEmail().equals(user.getEmail())) {
+            if (existsByEmail(updateUserInfoDTO.getEmail())) {
+                throw new BusinessException("邮箱已被其他用户使用");
+            }
+        }
+
+        if (StringUtils.hasText(updateUserInfoDTO.getPhone()) 
+                && !updateUserInfoDTO.getPhone().equals(user.getPhone())) {
+            if (existsByPhone(updateUserInfoDTO.getPhone())) {
+                throw new BusinessException("手机号已被其他用户使用");
+            }
+        }
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, user.getId());
+
+        if (updateUserInfoDTO.getNickname() != null) {
+            updateWrapper.set(User::getNickname, updateUserInfoDTO.getNickname());
+        }
+        if (updateUserInfoDTO.getEmail() != null) {
+            updateWrapper.set(User::getEmail, updateUserInfoDTO.getEmail());
+        }
+        if (updateUserInfoDTO.getPhone() != null) {
+            updateWrapper.set(User::getPhone, updateUserInfoDTO.getPhone());
+        }
+        if (updateUserInfoDTO.getAvatar() != null) {
+            updateWrapper.set(User::getAvatar, updateUserInfoDTO.getAvatar());
+        }
+        updateWrapper.set(User::getUpdateTime, LocalDateTime.now());
+
+        update(updateWrapper);
+        log.info("用户 {} 更新个人信息成功", username);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void changePassword(String username, ChangePasswordDTO changePasswordDTO) {
+        if (!changePasswordDTO.getNewPassword().equals(changePasswordDTO.getConfirmPassword())) {
+            throw new BusinessException("两次输入的新密码不一致");
+        }
+
+        User user = getByUsername(username);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+
+        if (!passwordEncoder.matches(changePasswordDTO.getOldPassword(), user.getPassword())) {
+            throw new BusinessException("旧密码错误");
+        }
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, user.getId())
+                .set(User::getPassword, passwordEncoder.encode(changePasswordDTO.getNewPassword()))
+                .set(User::getUpdateTime, LocalDateTime.now());
+
+        update(updateWrapper);
+        log.info("用户 {} 修改密码成功", username);
+    }
+
+    @Override
+    public boolean existsByPhone(String phone) {
+        return count(new LambdaQueryWrapper<User>()
+                .eq(User::getPhone, phone)
                 .eq(User::getDeleted, 0)) > 0;
     }
 }

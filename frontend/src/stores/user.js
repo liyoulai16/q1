@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { login, logout, getUserInfo } from '@/api/auth'
+import { updateProfile } from '@/api/user'
 import { ElMessage } from 'element-plus'
 
 export const useUserStore = defineStore('user', () => {
@@ -11,6 +12,8 @@ export const useUserStore = defineStore('user', () => {
   const username = computed(() => userInfo.value?.username || '')
   const nickname = computed(() => userInfo.value?.nickname || '')
   const avatar = computed(() => userInfo.value?.avatar || '')
+  const email = computed(() => userInfo.value?.email || '')
+  const phone = computed(() => userInfo.value?.phone || '')
 
   async function handleLogin(loginForm) {
     try {
@@ -60,6 +63,24 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  async function updateUserInfo(data) {
+    try {
+      const res = await updateProfile(data)
+      if (res.code === 200) {
+        userInfo.value = { ...userInfo.value, ...data }
+        localStorage.setItem('userInfo', JSON.stringify(userInfo.value))
+        ElMessage.success('更新成功')
+        return true
+      } else {
+        ElMessage.error(res.message || '更新失败')
+        return false
+      }
+    } catch (error) {
+      ElMessage.error('更新失败，请稍后重试')
+      return false
+    }
+  }
+
   return {
     token,
     userInfo,
@@ -67,8 +88,11 @@ export const useUserStore = defineStore('user', () => {
     username,
     nickname,
     avatar,
+    email,
+    phone,
     handleLogin,
     handleLogout,
-    fetchUserInfo
+    fetchUserInfo,
+    updateUserInfo
   }
 })
