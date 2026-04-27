@@ -1,15 +1,15 @@
 <template>
   <div class="profile-container">
     <el-row :gutter="24">
-      <el-col :xs="24" :sm="24" :md="8" :lg="8">
+      <el-col :xs="24" :sm="24" :md="10" :lg="10">
         <el-card shadow="hover" class="info-card">
           <div class="avatar-section">
-            <el-avatar :size="100" class="user-avatar">
+            <el-avatar :size="120" class="user-avatar">
               <template v-if="userStore.avatar">
                 <img :src="userStore.avatar" alt="头像" />
               </template>
               <template v-else>
-                <el-icon :size="50"><User /></el-icon>
+                <el-icon :size="60"><User /></el-icon>
               </template>
             </el-avatar>
             <h3 class="user-name">{{ userStore.nickname || userStore.username }}</h3>
@@ -20,25 +20,31 @@
           
           <div class="info-list">
             <div class="info-item">
-              <el-icon class="info-icon"><User /></el-icon>
-              <span class="info-label">用户名</span>
+              <div class="info-left">
+                <el-icon class="info-icon"><User /></el-icon>
+                <span class="info-label">用户名</span>
+              </div>
               <span class="info-value">{{ userStore.username }}</span>
             </div>
             <div class="info-item">
-              <el-icon class="info-icon"><Message /></el-icon>
-              <span class="info-label">邮箱</span>
+              <div class="info-left">
+                <el-icon class="info-icon"><Message /></el-icon>
+                <span class="info-label">邮箱</span>
+              </div>
               <span class="info-value">{{ userStore.email || '未设置' }}</span>
             </div>
             <div class="info-item">
-              <el-icon class="info-icon"><Phone /></el-icon>
-              <span class="info-label">手机号</span>
+              <div class="info-left">
+                <el-icon class="info-icon"><Phone /></el-icon>
+                <span class="info-label">手机号</span>
+              </div>
               <span class="info-value">{{ userStore.phone || '未设置' }}</span>
             </div>
           </div>
         </el-card>
       </el-col>
       
-      <el-col :xs="24" :sm="24" :md="16" :lg="16">
+      <el-col :xs="24" :sm="24" :md="14" :lg="14">
         <el-card shadow="hover" class="edit-card">
           <template #header>
             <div class="card-header">
@@ -51,13 +57,14 @@
             :model="profileForm"
             :rules="profileRules"
             class="profile-form"
-            label-width="80px"
+            label-width="100px"
           >
             <el-form-item label="昵称" prop="nickname">
               <el-input
                 v-model="profileForm.nickname"
                 placeholder="请输入昵称"
                 clearable
+                size="large"
               />
             </el-form-item>
             
@@ -66,6 +73,7 @@
                 v-model="profileForm.email"
                 placeholder="请输入邮箱"
                 clearable
+                size="large"
               />
             </el-form-item>
             
@@ -75,14 +83,15 @@
                 placeholder="请输入手机号"
                 clearable
                 maxlength="11"
+                size="large"
               />
             </el-form-item>
             
-            <el-form-item>
-              <el-button type="primary" :loading="loading" @click="handleSubmit">
+            <el-form-item class="form-action">
+              <el-button type="primary" :loading="loading" @click="handleSubmit" size="large">
                 保存修改
               </el-button>
-              <el-button @click="handleReset">重置</el-button>
+              <el-button @click="handleReset" size="large">重置</el-button>
             </el-form-item>
           </el-form>
         </el-card>
@@ -203,34 +212,37 @@ onMounted(() => {
 <style lang="scss" scoped>
 .profile-container {
   padding: 0;
+  display: flex;
+  flex-direction: column;
   
   .info-card {
     border-radius: 12px;
     border: none;
+    height: 100%;
     
     :deep(.el-card__body) {
-      padding: 24px;
+      padding: 32px;
     }
     
     .avatar-section {
       text-align: center;
-      padding: 20px 0;
+      padding: 24px 0;
       
       .user-avatar {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: #fff;
-        margin-bottom: 16px;
+        margin-bottom: 20px;
       }
       
       .user-name {
-        font-size: 22px;
+        font-size: 26px;
         font-weight: 600;
         color: #333;
-        margin: 0 0 8px;
+        margin: 0 0 10px;
       }
       
       .user-username {
-        font-size: 14px;
+        font-size: 16px;
         color: #909399;
         margin: 0;
       }
@@ -239,32 +251,36 @@ onMounted(() => {
     .info-list {
       .info-item {
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        padding: 12px 0;
+        padding: 20px 0;
         border-bottom: 1px solid #f0f2f5;
         
         &:last-child {
           border-bottom: none;
         }
         
+        .info-left {
+          display: flex;
+          align-items: center;
+        }
+        
         .info-icon {
-          width: 24px;
-          height: 24px;
+          width: 28px;
+          height: 28px;
           color: #409eff;
-          margin-right: 12px;
+          margin-right: 16px;
         }
         
         .info-label {
-          width: 60px;
-          font-size: 14px;
+          font-size: 15px;
           color: #909399;
         }
         
         .info-value {
-          flex: 1;
-          font-size: 14px;
+          font-size: 15px;
           color: #333;
-          text-align: right;
+          font-weight: 500;
         }
       }
     }
@@ -276,12 +292,12 @@ onMounted(() => {
     height: 100%;
     
     :deep(.el-card__header) {
-      padding: 16px 24px;
+      padding: 20px 32px;
       border-bottom: 1px solid #f0f2f5;
     }
     
     :deep(.el-card__body) {
-      padding: 24px;
+      padding: 32px;
     }
     
     .card-header {
@@ -290,22 +306,23 @@ onMounted(() => {
       align-items: center;
       
       .card-title {
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 600;
         color: #333;
       }
     }
     
     .profile-form {
-      max-width: 500px;
+      width: 100%;
       
       :deep(.el-form-item) {
-        margin-bottom: 24px;
+        margin-bottom: 28px;
       }
       
       :deep(.el-input__wrapper) {
         border-radius: 8px;
-        padding: 0 16px;
+        padding: 0 20px;
+        height: 48px;
         box-shadow: 0 0 0 1px #dcdfe6 inset;
         
         &:hover {
@@ -314,6 +331,21 @@ onMounted(() => {
         
         &.is-focus {
           box-shadow: 0 0 0 1px #409eff inset;
+        }
+      }
+      
+      :deep(.el-form-item__label) {
+        font-size: 15px;
+        color: #606266;
+      }
+      
+      .form-action {
+        margin-top: 20px;
+        
+        .el-button {
+          height: 44px;
+          padding: 0 32px;
+          font-size: 15px;
         }
       }
     }
