@@ -33,6 +33,12 @@ public class Attendance implements Serializable {
     
     private String remark;
     
+    private String adminComment;
+    
+    private Long commentAdminId;
+    
+    private LocalDateTime commentTime;
+    
     @TableLogic
     private Integer deleted;
     

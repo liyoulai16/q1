@@ -85,6 +85,19 @@
               {{ checkedOut ? '已签退' : '签退' }}
             </el-button>
           </div>
+
+          <div v-if="todayAttendance?.adminComment" class="admin-comment-section">
+            <div class="comment-header">
+              <el-icon :size="16" color="#e6a23c"><ChatDotRound /></el-icon>
+              <span class="comment-title">管理员批注</span>
+              <span v-if="todayAttendance?.commentTime" class="comment-time">
+                {{ formatDateTime(todayAttendance.commentTime) }}
+              </span>
+            </div>
+            <div class="comment-content">
+              {{ todayAttendance.adminComment }}
+            </div>
+          </div>
         </div>
       </el-card>
     </div>
@@ -195,6 +208,19 @@
                 <span v-else class="text-muted">--</span>
               </template>
             </el-table-column>
+            <el-table-column prop="adminComment" label="管理员批注" min-width="180">
+              <template #default="scope">
+                <div v-if="scope.row.adminComment" class="table-comment-cell">
+                  <el-tooltip :content="scope.row.adminComment" placement="top" effect="dark">
+                    <span class="comment-preview">{{ truncateText(scope.row.adminComment, 15) }}</span>
+                  </el-tooltip>
+                  <el-tag v-if="scope.row.commentTime" type="warning" size="small" effect="light">
+                    已批注
+                  </el-tag>
+                </div>
+                <span v-else class="text-muted">--</span>
+              </template>
+            </el-table-column>
           </el-table>
 
           <div v-if="monthAttendance.length === 0" class="empty-record">
@@ -218,7 +244,8 @@ import {
   Timer,
   DataLine,
   Location,
-  ArrowRight
+  ArrowRight,
+  ChatDotRound
 } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import {
@@ -301,6 +328,17 @@ const formatTime = (time) => {
 const formatDate = (date) => {
   if (!date) return ''
   return dayjs(date).format('YYYY-MM-DD')
+}
+
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return ''
+  return dayjs(dateTime).format('YYYY-MM-DD HH:mm')
+}
+
+const truncateText = (text, maxLength) => {
+  if (!text) return ''
+  if (text.length <= maxLength) return text
+  return text.substring(0, maxLength) + '...'
 }
 
 const fetchTodayAttendance = async () => {
@@ -648,31 +686,82 @@ onUnmounted(() => {
       }
 
       .record-table {
-        :deep(.el-table) {
-          border-radius: 8px;
-          overflow: hidden;
+          :deep(.el-table) {
+            border-radius: 8px;
+            overflow: hidden;
 
-          th {
-            background-color: #f5f7fa !important;
-            font-weight: 600;
+            th {
+              background-color: #f5f7fa !important;
+              font-weight: 600;
+            }
+
+            td, th {
+              padding: 14px 16px;
+            }
           }
 
-          td, th {
-            padding: 14px 16px;
+          .text-muted {
+            color: #c0c4cc;
+          }
+
+          .empty-record {
+            padding: 20px 0;
+          }
+
+          .table-comment-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            .comment-preview {
+              color: #606266;
+              cursor: help;
+            }
           }
         }
+      }
+    }
 
-        .text-muted {
-          color: #c0c4cc;
-        }
+    .today-section {
+      .today-card {
+        .today-content {
+          .admin-comment-section {
+            margin-top: 24px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-radius: 12px;
+            border: 1px solid #fcd34d;
 
-        .empty-record {
-          padding: 20px 0;
+            .comment-header {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              margin-bottom: 12px;
+
+              .comment-title {
+                font-size: 14px;
+                font-weight: 600;
+                color: #92400e;
+              }
+
+              .comment-time {
+                margin-left: auto;
+                font-size: 12px;
+                color: #b45309;
+              }
+            }
+
+            .comment-content {
+              font-size: 14px;
+              color: #78350f;
+              line-height: 1.6;
+              white-space: pre-wrap;
+            }
+          }
         }
       }
     }
   }
-}
 
 @media (max-width: 768px) {
   .user-attendance-container {

@@ -72,14 +72,18 @@ CREATE TABLE sys_attendance (
     check_out_time TIME DEFAULT NULL COMMENT '下班签退时间',
     status TINYINT DEFAULT 0 COMMENT '状态：0-未签到，1-正常，2-迟到，3-早退，4-缺勤',
     location VARCHAR(255) DEFAULT NULL COMMENT '签到位置',
-    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '用户备注',
+    admin_comment VARCHAR(1000) DEFAULT NULL COMMENT '管理员批注',
+    comment_admin_id BIGINT DEFAULT NULL COMMENT '批注管理员ID',
+    comment_time DATETIME DEFAULT NULL COMMENT '批注时间',
     deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     KEY idx_user_id (user_id),
     KEY idx_date (date),
     KEY idx_status (status),
-    KEY idx_deleted (deleted)
+    KEY idx_deleted (deleted),
+    KEY idx_comment_admin_id (comment_admin_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考勤签到表';
 
 -- ============================================================

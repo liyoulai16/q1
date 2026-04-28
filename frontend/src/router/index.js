@@ -93,6 +93,12 @@ const routes = [
         name: 'DocumentManagement',
         component: () => import('@/views/office/document/index.vue'),
         meta: { title: '文档管理', requiresAuth: true }
+      },
+      {
+        path: 'office/attendance',
+        name: 'AttendanceManagement',
+        component: () => import('@/views/office/attendance/index.vue'),
+        meta: { title: '考勤管理', requiresAuth: true }
       }
     ]
   }

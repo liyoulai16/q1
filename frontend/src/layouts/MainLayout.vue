@@ -52,6 +52,10 @@
             <el-icon><Folder /></el-icon>
             <template #title>文档管理</template>
           </el-menu-item>
+          <el-menu-item index="/office/attendance">
+            <el-icon><Timer /></el-icon>
+            <template #title>考勤管理</template>
+          </el-menu-item>
         </el-sub-menu>
       </el-menu>
     </el-aside>
