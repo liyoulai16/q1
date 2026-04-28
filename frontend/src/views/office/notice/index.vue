@@ -504,10 +504,10 @@ const handleEdit = (row) => {
   currentEditNotice.value = row
   noticeForm.title = row.title
   noticeForm.content = row.content
-  noticeForm.author = row.author || ''
+  noticeForm.author = row.author || getDefaultAuthor()
   noticeForm.type = row.type || 1
   noticeForm.status = row.status || 0
-  noticeForm.expireTime = row.expireTime ? new Date(row.expireTime) : null
+  noticeForm.expireTime = row.expireTime ? new Date(row.expireTime) : getDefaultExpireTime()
   noticeForm.linkUrl = row.linkUrl || ''
   dialogVisible.value = true
 }
