@@ -56,6 +56,7 @@
                     format="YYYY-MM-DD HH:mm"
                     value-format="YYYY-MM-DD HH:mm:ss"
                     :clearable="false"
+                    :disabled-date="disabledStartDate"
                     style="width: 100%"
                     @change="calculateDays"
                   />
@@ -70,6 +71,7 @@
                     format="YYYY-MM-DD HH:mm"
                     value-format="YYYY-MM-DD HH:mm:ss"
                     :clearable="false"
+                    :disabled-date="disabledEndDate"
                     style="width: 100%"
                     @change="calculateDays"
                   />
@@ -455,6 +457,17 @@ const getTypeCount = (type) => {
   return days ? Number(days).toFixed(1) : '0.0'
 }
 
+const disabledStartDate = (time) => {
+  return time.getTime() < Date.now() - 8.64e7
+}
+
+const disabledEndDate = (time) => {
+  if (leaveForm.startTime) {
+    return time.getTime() < new Date(leaveForm.startTime).getTime() - 8.64e7
+  }
+  return time.getTime() < Date.now() - 8.64e7
+}
+
 const calculateDays = () => {
   if (leaveForm.startTime && leaveForm.endTime) {
     const start = dayjs(leaveForm.startTime)
@@ -528,6 +541,14 @@ const handleSubmit = async () => {
     if (valid) {
       if (parseFloat(leaveDays.value) <= 0) {
         ElMessage.warning('结束时间必须晚于开始时间')
+        return
+      }
+
+      const now = dayjs()
+      const start = dayjs(leaveForm.startTime)
+      
+      if (start.isBefore(now)) {
+        ElMessage.warning('开始时间不能早于当前时间')
         return
       }
 
