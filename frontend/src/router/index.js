@@ -43,6 +43,12 @@ const routes = [
         name: 'UserAttendance',
         component: () => import('@/views/user/attendance/index.vue'),
         meta: { title: '考勤签到', requiresAuth: true }
+      },
+      {
+        path: 'leave',
+        name: 'UserLeave',
+        component: () => import('@/views/user/leave/index.vue'),
+        meta: { title: '请假管理', requiresAuth: true }
       }
     ]
   },
@@ -99,6 +105,12 @@ const routes = [
         name: 'AttendanceManagement',
         component: () => import('@/views/office/attendance/index.vue'),
         meta: { title: '考勤管理', requiresAuth: true }
+      },
+      {
+        path: 'office/leave',
+        name: 'LeaveManagement',
+        component: () => import('@/views/office/leave/index.vue'),
+        meta: { title: '请假管理', requiresAuth: true }
       }
     ]
   }

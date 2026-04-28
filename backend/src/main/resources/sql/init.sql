@@ -118,6 +118,35 @@ CREATE TABLE sys_document (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文档管理表';
 
 -- ============================================================
+-- 创建请假申请表 sys_leave
+-- ============================================================
+DROP TABLE IF EXISTS sys_leave;
+
+CREATE TABLE sys_leave (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    type TINYINT NOT NULL COMMENT '请假类型：1-事假，2-病假，3-年假，4-婚假，5-产假，6-丧假，7-其他',
+    start_time DATETIME NOT NULL COMMENT '开始时间',
+    end_time DATETIME NOT NULL COMMENT '结束时间',
+    days DECIMAL(5,1) NOT NULL COMMENT '请假天数',
+    reason VARCHAR(1000) NOT NULL COMMENT '请假原因',
+    status TINYINT DEFAULT 0 COMMENT '审批状态：0-待审批，1-已通过，2-已拒绝，3-已撤销',
+    approver_id BIGINT DEFAULT NULL COMMENT '审批人ID',
+    approve_comment VARCHAR(1000) DEFAULT NULL COMMENT '审批意见',
+    approve_time DATETIME DEFAULT NULL COMMENT '审批时间',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_user_id (user_id),
+    KEY idx_type (type),
+    KEY idx_status (status),
+    KEY idx_start_time (start_time),
+    KEY idx_end_time (end_time),
+    KEY idx_deleted (deleted),
+    KEY idx_approver_id (approver_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='请假申请表';
+
+-- ============================================================
 -- 插入测试数据
 -- ============================================================
 

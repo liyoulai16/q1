@@ -56,6 +56,10 @@
             <el-icon><Timer /></el-icon>
             <template #title>考勤管理</template>
           </el-menu-item>
+          <el-menu-item index="/office/leave">
+            <el-icon><Document /></el-icon>
+            <template #title>请假管理</template>
+          </el-menu-item>
         </el-sub-menu>
       </el-menu>
     </el-aside>
