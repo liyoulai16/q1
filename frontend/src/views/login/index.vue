@@ -8,6 +8,28 @@
         <h1 class="title">智能办公管理系统</h1>
         <p class="subtitle">Smart Office Management System</p>
       </div>
+
+      <div class="role-selector">
+        <div
+          :class="['role-option', { 'is-active': loginForm.role === 1 }]"
+          @click="loginForm.role = 1"
+        >
+          <el-icon :size="28"><UserFilled /></el-icon>
+          <span>用户登录</span>
+        </div>
+        <div
+          :class="['role-option', { 'is-active': loginForm.role === 2 }]"
+          @click="loginForm.role = 2"
+        >
+          <el-icon :size="28"><Setting /></el-icon>
+          <span>管理员登录</span>
+        </div>
+      </div>
+
+      <div class="login-tip" v-if="loginForm.role === 2">
+        <el-icon><InfoFilled /></el-icon>
+        <span>管理员账号：admin / 密码：admin123</span>
+      </div>
       
       <el-form
         ref="loginFormRef"
@@ -53,7 +75,7 @@
           </el-button>
         </el-form-item>
         
-        <div class="login-footer">
+        <div class="login-footer" v-if="loginForm.role === 1">
           <span>还没有账号？</span>
           <router-link to="/register" class="register-link">立即注册</router-link>
         </div>
@@ -84,7 +106,8 @@ const rememberMe = ref(false)
 
 const loginForm = reactive({
   username: '',
-  password: ''
+  password: '',
+  role: 1
 })
 
 const loginRules = {
@@ -224,6 +247,59 @@ const handleLogin = async () => {
     margin: 0;
     letter-spacing: 1px;
   }
+}
+
+.role-selector {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .role-option {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border: 2px solid #e4e7ed;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #606266;
+
+    &:hover {
+      border-color: #c0c4cc;
+      background-color: #f5f7fa;
+    }
+
+    &.is-active {
+      border-color: #667eea;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      color: #667eea;
+
+      span {
+        font-weight: 600;
+      }
+    }
+
+    span {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+  }
+}
+
+.login-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  background-color: #ecf5ff;
+  border-radius: 8px;
+  color: #409eff;
+  font-size: 13px;
 }
 
 .login-form {

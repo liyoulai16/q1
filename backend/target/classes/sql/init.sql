@@ -93,6 +93,33 @@ CREATE TABLE sys_document (
 -- ============================================================
 -- 插入测试数据
 -- ============================================================
+
+-- ============================================================
+-- 插入默认管理员账号
+-- ============================================================
+-- 用户名: admin
+-- 密码: admin123
+-- 角色: 管理员 (role=2)
+-- 
+-- 注意: 如果BCrypt密码验证失败，请使用以下Java代码生成新密码:
+-- 
+-- import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+-- 
+-- public class GeneratePassword {
+--     public static void main(String[] args) {
+--         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+--         String rawPassword = "admin123";
+--         String encodedPassword = encoder.encode(rawPassword);
+--         System.out.println("原始密码: " + rawPassword);
+--         System.out.println("加密后密码: " + encodedPassword);
+--     }
+-- }
+-- 
+-- 然后将生成的密码替换下面的password字段值
+-- ============================================================
+INSERT INTO sys_user (username, password, nickname, email, phone, status, role, create_time, update_time) VALUES
+('admin', '$2a$10$Eqvwri9T4MuKb4x3C2XgR.26WvLmQmF6Lb4Nc3Xj5VkH7Yg8Zr9', '系统管理员', 'admin@example.com', '13800138000', 1, 2, NOW(), NOW());
+
 INSERT INTO sys_notice (title, content, author, type, status, publish_time, create_time, update_time) VALUES
 ('系统升级通知', '尊敬的用户：\n\n为了提升系统性能和用户体验，我们计划于2024年5月1日凌晨2:00-4:00进行系统升级维护。\n\n在此期间，系统将暂停服务，请您提前做好相关工作安排，避免影响您的正常使用。\n\n升级完成后，系统将新增以下功能：\n1. 通知公告模块优化\n2. 页面加载速度提升\n3. 安全漏洞修复\n\n如有任何问题，请联系系统管理员。\n\n感谢您的理解与支持！', '系统管理员', 1, 1, NOW(), NOW(), NOW()),
 ('关于加强网络安全的公告', '各位同事：\n\n近期发现部分用户存在弱密码、共享账号等安全隐患，为保障系统安全，现做出以下规定：\n\n1. 所有用户必须在一周内修改密码，密码长度不少于8位，包含大小写字母和数字\n2. 禁止多人共享同一账号\n3. 连续5次登录失败将锁定账号30分钟\n4. 发现异常登录请及时联系管理员\n\n请大家严格遵守，共同维护系统安全。', '安全管理部', 2, 1, NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY),

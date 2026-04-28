@@ -23,5 +23,6 @@ public class LoginResponseDTO implements Serializable {
         private String email;
         private String phone;
         private String avatar;
+        private Integer role;
     }
 }

@@ -54,6 +54,7 @@ public class AuthController {
         userInfo.setEmail(user.getEmail());
         userInfo.setPhone(user.getPhone());
         userInfo.setAvatar(user.getAvatar());
+        userInfo.setRole(user.getRole());
         return Result.success(userInfo);
     }
 
