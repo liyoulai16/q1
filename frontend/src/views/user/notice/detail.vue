@@ -112,72 +112,14 @@ import {
   ArrowRight
 } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
+import { getNoticeById, getNotices } from '@/api/notice'
 
 const route = useRoute()
 const router = useRouter()
 
 const loading = ref(false)
 const notice = ref(null)
-
-const relatedNotices = ref([
-  {
-    id: 2,
-    title: '关于加强网络安全的公告',
-    publishTime: dayjs().subtract(1, 'day').toISOString()
-  },
-  {
-    id: 3,
-    title: '新员工入职培训安排',
-    publishTime: dayjs().subtract(2, 'day').toISOString()
-  }
-])
-
-const mockNotice = {
-  id: 1,
-  title: '系统升级通知',
-  content: `尊敬的用户：
-
-为了提升系统性能和用户体验，我们计划于2024年5月1日凌晨2:00-4:00进行系统升级维护。
-
-在此期间，系统将暂停服务，请您提前做好相关工作安排，避免影响您的正常使用。
-
-升级完成后，系统将新增以下功能：
-
-一、功能优化
-
-1. 通知公告模块优化
-   - 新增公告分类筛选功能
-   - 优化公告详情页阅读体验
-   - 新增公告收藏和分享功能
-
-2. 页面加载速度提升
-   - 优化前端资源加载策略
-   - 实现页面懒加载
-   - 提升移动端适配优化
-
-3. 安全漏洞修复
-   - 修复已知安全漏洞
-   - 加强数据传输加密
-   - 优化登录安全机制
-
-二、注意事项
-
-1. 升级期间系统无法访问，请提前保存好相关工作
-2. 升级后首次登录可能需要清除浏览器缓存
-3. 如有任何问题，请联系系统管理员
-
-感谢您的理解与支持！
-
-系统管理员
-2024年4月28日`,
-  author: '系统管理员',
-  type: 1,
-  status: 1,
-  publishTime: new Date().toISOString(),
-  createTime: new Date().toISOString(),
-  expireTime: dayjs().add(7, 'day').toISOString(),
-  linkUrl: 'https://example.com/system-upgrade-details'
-}
+const relatedNotices = ref([])
 
 const getTypeName = (type) => {
   const typeMap = {
@@ -211,12 +153,29 @@ const fetchNoticeDetail = async () => {
 
   loading.value = true
   try {
-    notice.value = mockNotice
+    const res = await getNoticeById(id)
+    if (res.code === 200) {
+      notice.value = res.data
+    }
   } catch (error) {
     console.error('获取公告详情失败', error)
     ElMessage.error('获取公告详情失败')
   } finally {
     loading.value = false
+  }
+}
+
+const fetchRelatedNotices = async () => {
+  try {
+    const res = await getNotices({ pageNum: 1, pageSize: 5 })
+    if (res.code === 200) {
+      const currentId = Number(route.params.id)
+      relatedNotices.value = (res.data.records || [])
+        .filter(n => n.id !== currentId)
+        .slice(0, 3)
+    }
+  } catch (error) {
+    console.error('获取相关公告失败', error)
   }
 }
 
@@ -240,6 +199,7 @@ const handleRelatedClick = (item) => {
 
 onMounted(() => {
   fetchNoticeDetail()
+  fetchRelatedNotices()
 })
 </script>
 

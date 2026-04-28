@@ -170,6 +170,7 @@ import {
   Odometer,
   DataLine,
   Bell,
+  Clock,
   Document,
   User,
   Calendar,
@@ -201,31 +202,31 @@ const greetingText = computed(() => {
 
 const quickActions = ref([
   {
+    name: '考勤签到',
+    description: '进行上下班签到签退',
+    icon: 'Clock',
+    path: '/user/attendance',
+    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+  },
+  {
     name: '公告通知',
     description: '查看最新公告和通知',
     icon: 'Bell',
     path: '/user/notice',
-    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
   },
   {
     name: '文档中心',
     description: '管理和查看文档',
     icon: 'Document',
     path: '/office/document',
-    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+    gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
   },
   {
     name: '个人中心',
     description: '查看和编辑个人信息',
     icon: 'User',
     path: '/profile',
-    gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
-  },
-  {
-    name: '系统设置',
-    description: '个性化系统设置',
-    icon: 'Setting',
-    path: '/settings',
     gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
   }
 ])

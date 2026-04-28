@@ -111,6 +111,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
   Search,
   Refresh,
@@ -119,6 +120,7 @@ import {
   ArrowRight
 } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
+import { getNotices } from '@/api/notice'
 
 const router = useRouter()
 
@@ -133,100 +135,23 @@ const searchForm = reactive({
 const pagination = reactive({
   currentPage: 1,
   pageSize: 10,
-  total: 15
+  total: 0
+})
+
+const noticeList = ref([])
+const stats = reactive({
+  total: 0,
+  notice: 0,
+  announcement: 0,
+  news: 0
 })
 
 const tabs = computed(() => [
-  { name: '全部公告', value: 'all', count: 15, type: '' },
-  { name: '通知', value: 'notice', count: 8, type: 'primary' },
-  { name: '公告', value: 'announcement', count: 5, type: 'success' },
-  { name: '新闻', value: 'news', count: 2, type: 'warning' }
+  { name: '全部公告', value: 'all', count: stats.total, type: '' },
+  { name: '通知', value: 'notice', count: stats.notice, type: 'primary' },
+  { name: '公告', value: 'announcement', count: stats.announcement, type: 'success' },
+  { name: '新闻', value: 'news', count: stats.news, type: 'warning' }
 ])
-
-const allNotices = ref([
-  {
-    id: 1,
-    title: '系统升级通知',
-    content: '尊敬的用户：为了提升系统性能和用户体验，我们计划于2024年5月1日凌晨2:00-4:00进行系统升级维护。在此期间，系统将暂停服务，请您提前做好相关工作安排，避免影响您的正常使用。',
-    author: '系统管理员',
-    type: 1,
-    status: 1,
-    publishTime: new Date().toISOString(),
-    createTime: new Date().toISOString()
-  },
-  {
-    id: 2,
-    title: '关于加强网络安全的公告',
-    content: '各位同事：近期发现部分用户存在弱密码、共享账号等安全隐患，为保障系统安全，现做出以下规定：1. 所有用户必须在一周内修改密码，密码长度不少于8位，包含大小写字母和数字；2. 禁止多人共享同一账号；3. 连续5次登录失败将锁定账号30分钟。',
-    author: '安全管理部',
-    type: 2,
-    status: 1,
-    publishTime: dayjs().subtract(1, 'day').toISOString(),
-    createTime: dayjs().subtract(1, 'day').toISOString()
-  },
-  {
-    id: 3,
-    title: '新员工入职培训安排',
-    content: '各位新入职员工：欢迎加入我们的团队！为帮助大家尽快熟悉公司环境和工作流程，现将入职培训安排如下：培训时间：2024年5月10日 上午9:00-12:00；培训地点：会议室A。',
-    author: '人力资源部',
-    type: 1,
-    status: 1,
-    publishTime: dayjs().subtract(2, 'day').toISOString(),
-    createTime: dayjs().subtract(2, 'day').toISOString()
-  },
-  {
-    id: 4,
-    title: '2024年第二季度工作计划发布',
-    content: '各位同事：公司2024年第二季度工作计划已发布，请各位同事及时查看并落实相关工作。重点工作包括：产品迭代、客户服务优化、团队建设等。',
-    author: '总经理办公室',
-    type: 2,
-    status: 1,
-    publishTime: dayjs().subtract(3, 'day').toISOString(),
-    createTime: dayjs().subtract(3, 'day').toISOString()
-  },
-  {
-    id: 5,
-    title: '公司年会活动通知',
-    content: '各位同事：2024年公司年会将于5月20日在XX大酒店举行，请各位同事提前做好准备。活动安排：14:00-16:00 年度总结大会；18:00-21:00 晚宴及抽奖环节。',
-    author: '行政部',
-    type: 1,
-    status: 1,
-    publishTime: dayjs().subtract(4, 'day').toISOString(),
-    createTime: dayjs().subtract(4, 'day').toISOString()
-  },
-  {
-    id: 6,
-    title: '行业新闻：数字化转型趋势分析',
-    content: '随着科技的不断发展，数字化转型已成为企业发展的必然趋势。本文将分析当前数字化转型的主要趋势，包括人工智能应用、云计算普及、数据安全等方面。',
-    author: '市场部',
-    type: 3,
-    status: 1,
-    publishTime: dayjs().subtract(5, 'day').toISOString(),
-    createTime: dayjs().subtract(5, 'day').toISOString()
-  },
-  {
-    id: 7,
-    title: '办公系统使用培训',
-    content: '为帮助大家更好地使用智能办公系统，IT部门将于本周四下午15:00-16:30举办系统使用培训。培训内容包括：文档管理、公告发布、审批流程等。请需要参加的同事提前报名。',
-    author: 'IT部门',
-    type: 1,
-    status: 1,
-    publishTime: dayjs().subtract(6, 'day').toISOString(),
-    createTime: dayjs().subtract(6, 'day').toISOString()
-  },
-  {
-    id: 8,
-    title: '关于端午节放假安排的通知',
-    content: '根据国家法定节假日安排，2024年端午节放假时间为6月10日（星期一），共1天。请各位同事提前安排好工作，确保各项工作正常进行。放假期间如有紧急事务，请联系值班人员。',
-    author: '行政部',
-    type: 2,
-    status: 1,
-    publishTime: dayjs().subtract(7, 'day').toISOString(),
-    createTime: dayjs().subtract(7, 'day').toISOString()
-  }
-])
-
-const noticeList = ref([])
 
 const getTypeName = (type) => {
   const typeMap = {
@@ -258,64 +183,87 @@ const formatTime = (time) => {
   return dayjs(time).format('YYYY-MM-DD HH:mm')
 }
 
-const filterNotices = () => {
-  let filtered = [...allNotices.value]
-
-  if (activeTab.value !== 'all') {
-    const typeMap = {
-      'notice': 1,
-      'announcement': 2,
-      'news': 3
+const fetchNotices = async () => {
+  loading.value = true
+  try {
+    const params = {
+      pageNum: pagination.currentPage,
+      pageSize: pagination.pageSize
     }
-    filtered = filtered.filter(n => n.type === typeMap[activeTab.value])
+
+    if (searchForm.keyword) {
+      params.title = searchForm.keyword
+    }
+
+    if (activeTab.value !== 'all') {
+      const typeMap = {
+        'notice': 1,
+        'announcement': 2,
+        'news': 3
+      }
+      params.type = typeMap[activeTab.value]
+    }
+
+    if (searchForm.type !== null) {
+      params.type = searchForm.type
+    }
+
+    const res = await getNotices(params)
+    if (res.code === 200) {
+      noticeList.value = res.data.records || []
+      pagination.total = res.data.total || 0
+    }
+  } catch (error) {
+    console.error('获取公告列表失败', error)
+    ElMessage.error('获取公告列表失败')
+  } finally {
+    loading.value = false
   }
+}
 
-  if (searchForm.keyword) {
-    const keyword = searchForm.keyword.toLowerCase()
-    filtered = filtered.filter(n =>
-      n.title.toLowerCase().includes(keyword) ||
-      n.content.toLowerCase().includes(keyword)
-    )
+const fetchStats = async () => {
+  try {
+    const res = await getNotices({ pageNum: 1, pageSize: 1000 })
+    if (res.code === 200) {
+      const records = res.data.records || []
+      stats.total = records.length
+      stats.notice = records.filter(n => n.type === 1).length
+      stats.announcement = records.filter(n => n.type === 2).length
+      stats.news = records.filter(n => n.type === 3).length
+    }
+  } catch (error) {
+    console.error('获取统计数据失败', error)
   }
-
-  if (searchForm.type !== null) {
-    filtered = filtered.filter(n => n.type === searchForm.type)
-  }
-
-  pagination.total = filtered.length
-
-  const startIndex = (pagination.currentPage - 1) * pagination.pageSize
-  const endIndex = startIndex + pagination.pageSize
-  noticeList.value = filtered.slice(startIndex, endIndex)
 }
 
 const handleTabChange = (tabValue) => {
   activeTab.value = tabValue
   pagination.currentPage = 1
-  filterNotices()
+  fetchNotices()
 }
 
 const handleSearch = () => {
   pagination.currentPage = 1
-  filterNotices()
+  fetchNotices()
 }
 
 const handleReset = () => {
   searchForm.keyword = ''
   searchForm.type = null
+  activeTab.value = 'all'
   pagination.currentPage = 1
-  filterNotices()
+  fetchNotices()
 }
 
 const handleSizeChange = (size) => {
   pagination.pageSize = size
   pagination.currentPage = 1
-  filterNotices()
+  fetchNotices()
 }
 
 const handleCurrentChange = (page) => {
   pagination.currentPage = page
-  filterNotices()
+  fetchNotices()
 }
 
 const handleViewDetail = (notice) => {
@@ -325,7 +273,8 @@ const handleViewDetail = (notice) => {
 }
 
 onMounted(() => {
-  filterNotices()
+  fetchStats()
+  fetchNotices()
 })
 </script>
 

@@ -88,6 +88,7 @@ import {
   OfficeBuilding,
   HomeFilled,
   Bell,
+  Clock,
   Document,
   User,
   Setting,
@@ -109,6 +110,7 @@ const isAdmin = computed(() => {
 
 const navItems = computed(() => [
   { name: '首页', path: '/user/home', icon: 'HomeFilled' },
+  { name: '考勤签到', path: '/user/attendance', icon: 'Clock' },
   { name: '公告通知', path: '/user/notice', icon: 'Bell' }
 ])
 

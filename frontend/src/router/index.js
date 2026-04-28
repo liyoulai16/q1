@@ -37,6 +37,12 @@ const routes = [
         name: 'UserNoticeDetail',
         component: () => import('@/views/user/notice/detail.vue'),
         meta: { title: '公告详情', requiresAuth: true }
+      },
+      {
+        path: 'attendance',
+        name: 'UserAttendance',
+        component: () => import('@/views/user/attendance/index.vue'),
+        meta: { title: '考勤签到', requiresAuth: true }
       }
     ]
   },

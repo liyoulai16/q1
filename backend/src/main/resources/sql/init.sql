@@ -60,6 +60,29 @@ CREATE TABLE sys_notice (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知公告表';
 
 -- ============================================================
+-- 创建考勤签到表 sys_attendance
+-- ============================================================
+DROP TABLE IF EXISTS sys_attendance;
+
+CREATE TABLE sys_attendance (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    date DATE NOT NULL COMMENT '考勤日期',
+    check_in_time TIME DEFAULT NULL COMMENT '上班签到时间',
+    check_out_time TIME DEFAULT NULL COMMENT '下班签退时间',
+    status TINYINT DEFAULT 0 COMMENT '状态：0-未签到，1-正常，2-迟到，3-早退，4-缺勤',
+    location VARCHAR(255) DEFAULT NULL COMMENT '签到位置',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_user_id (user_id),
+    KEY idx_date (date),
+    KEY idx_status (status),
+    KEY idx_deleted (deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='考勤签到表';
+
+-- ============================================================
 -- 创建文档表 sys_document
 -- ============================================================
 DROP TABLE IF EXISTS sys_document;
