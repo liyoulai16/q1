@@ -7,6 +7,7 @@
             v-model="searchForm.title"
             placeholder="请输入标题"
             clearable
+            style="width: 120px"
             @keyup.enter="handleSearch"
           />
         </el-form-item>
@@ -15,6 +16,7 @@
             v-model="searchForm.author"
             placeholder="请输入作者"
             clearable
+            style="width: 100px"
             @keyup.enter="handleSearch"
           />
         </el-form-item>
@@ -23,7 +25,7 @@
             v-model="searchForm.type"
             placeholder="请选择类型"
             clearable
-            style="width: 150px"
+            style="width: 100px"
           >
             <el-option label="文档" :value="1" />
             <el-option label="报告" :value="2" />
@@ -36,7 +38,7 @@
             v-model="searchForm.status"
             placeholder="请选择状态"
             clearable
-            style="width: 150px"
+            style="width: 100px"
           >
             <el-option label="草稿" :value="0" />
             <el-option label="已发布" :value="1" />
@@ -48,7 +50,7 @@
             v-model="searchForm.fileType"
             placeholder="请选择文件类型"
             clearable
-            style="width: 150px"
+            style="width: 100px"
           >
             <el-option label="PDF" value="pdf" />
             <el-option label="Word" value="doc" />
@@ -57,7 +59,7 @@
             <el-option label="文本" value="txt" />
           </el-select>
         </el-form-item>
-        <el-form-item>
+        <el-form-item class="search-buttons">
           <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
           <el-button :icon="Refresh" @click="handleReset">重置</el-button>
         </el-form-item>
@@ -274,7 +276,11 @@
             v-model="documentForm.filePath"
             placeholder="请输入文件路径"
             clearable
-          />
+          >
+            <template #append>
+              <el-button :icon="Folder" @click="openFileSelector" />
+            </template>
+          </el-input>
         </el-form-item>
         <el-row :gutter="20">
           <el-col :span="12">
@@ -386,6 +392,34 @@
         </div>
       </div>
     </el-dialog>
+
+    <el-dialog
+      v-model="fileSelectorVisible"
+      title="选择文件路径"
+      width="500px"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
+      <div class="file-selector">
+        <div class="path-display">
+          <span class="path-label">当前路径：</span>
+          <span class="path-value">{{ currentSelectPath }}</span>
+        </div>
+        <el-tree
+          ref="fileTreeRef"
+          :data="fileTreeData"
+          :props="treeProps"
+          node-key="id"
+          @node-click="handleNodeClick"
+          class="file-tree"
+          default-expand-all
+        />
+      </div>
+      <template #footer>
+        <el-button @click="fileSelectorVisible = false">取消</el-button>
+        <el-button type="primary" @click="confirmSelectPath">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -400,7 +434,8 @@ import {
   User,
   Calendar,
   Download,
-  Delete
+  Delete,
+  Folder
 } from '@element-plus/icons-vue'
 import {
   getDocuments,
@@ -425,11 +460,60 @@ const loading = ref(false)
 const submitLoading = ref(false)
 const dialogVisible = ref(false)
 const detailDialogVisible = ref(false)
+const fileSelectorVisible = ref(false)
 const documentFormRef = ref(null)
+const fileTreeRef = ref(null)
 const selectedIds = ref([])
 const currentEditDocument = ref(null)
 const currentDocument = ref({})
 const isRecycleMode = ref(false)
+const currentSelectPath = ref('/')
+const selectedNode = ref(null)
+
+const treeProps = {
+  label: 'label',
+  children: 'children'
+}
+
+const fileTreeData = ref([
+  {
+    id: 1,
+    label: '根目录',
+    path: '/',
+    children: [
+      {
+        id: 2,
+        label: '文档',
+        path: '/documents',
+        children: [
+          { id: 5, label: '办公文档', path: '/documents/office', children: [] },
+          { id: 6, label: '技术文档', path: '/documents/tech', children: [] },
+          { id: 7, label: '合同协议', path: '/documents/contracts', children: [] }
+        ]
+      },
+      {
+        id: 3,
+        label: '报告',
+        path: '/reports',
+        children: [
+          { id: 8, label: '周报', path: '/reports/weekly', children: [] },
+          { id: 9, label: '月报', path: '/reports/monthly', children: [] },
+          { id: 10, label: '年度报告', path: '/reports/annual', children: [] }
+        ]
+      },
+      {
+        id: 4,
+        label: '附件',
+        path: '/attachments',
+        children: [
+          { id: 11, label: '图片', path: '/attachments/images', children: [] },
+          { id: 12, label: '视频', path: '/attachments/videos', children: [] },
+          { id: 13, label: '其他', path: '/attachments/others', children: [] }
+        ]
+      }
+    ]
+  }
+])
 
 const isEdit = computed(() => currentEditDocument.value !== null)
 const dialogTitle = computed(() => isEdit.value ? '编辑文档' : '新增文档')
@@ -835,6 +919,28 @@ const handleDownload = async (row) => {
   }
 }
 
+const openFileSelector = () => {
+  currentSelectPath.value = '/'
+  selectedNode.value = null
+  fileSelectorVisible.value = true
+}
+
+const handleNodeClick = (node) => {
+  selectedNode.value = node
+  currentSelectPath.value = node.path || '/'
+}
+
+const confirmSelectPath = () => {
+  if (selectedNode.value) {
+    documentForm.filePath = selectedNode.value.path || '/'
+    ElMessage.success('路径已选择')
+  } else {
+    ElMessage.warning('请选择一个路径')
+    return
+  }
+  fileSelectorVisible.value = false
+}
+
 onMounted(() => {
   fetchDocuments()
 })
@@ -852,9 +958,64 @@ onMounted(() => {
     }
 
     .search-form {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 10px;
+
       :deep(.el-form-item) {
         margin-bottom: 0;
-        margin-right: 20px;
+        margin-right: 0;
+        flex-shrink: 0;
+
+        :deep(.el-form-item__label) {
+          padding-right: 8px;
+        }
+      }
+
+      .search-buttons {
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .file-selector {
+    .path-display {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background-color: #f5f7fa;
+      border-radius: 6px;
+
+      .path-label {
+        color: #909399;
+        font-weight: 500;
+      }
+
+      .path-value {
+        color: #409eff;
+        font-family: 'Consolas', 'Monaco', monospace;
+      }
+    }
+
+    .file-tree {
+      border: 1px solid #e4e7ed;
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+
+      :deep(.el-tree-node__content) {
+        height: 36px;
+
+        &:hover {
+          background-color: #ecf5ff;
+        }
+      }
+
+      :deep(.el-tree-node.is-current > .el-tree-node__content) {
+        background-color: #409eff;
+        color: #fff;
       }
     }
   }
