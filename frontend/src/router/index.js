@@ -54,6 +54,12 @@ const routes = [
         name: 'NoticeDetail',
         component: () => import('@/views/office/notice/detail.vue'),
         meta: { title: '公告详情', requiresAuth: true }
+      },
+      {
+        path: 'office/document',
+        name: 'DocumentManagement',
+        component: () => import('@/views/office/document/index.vue'),
+        meta: { title: '文档管理', requiresAuth: true }
       }
     ]
   }

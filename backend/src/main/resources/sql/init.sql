@@ -58,6 +58,37 @@ CREATE TABLE sys_notice (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知公告表';
 
 -- ============================================================
+-- 创建文档表 sys_document
+-- ============================================================
+DROP TABLE IF EXISTS sys_document;
+
+CREATE TABLE sys_document (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    title VARCHAR(200) NOT NULL COMMENT '文档标题',
+    description VARCHAR(500) DEFAULT NULL COMMENT '文档描述',
+    author VARCHAR(50) DEFAULT NULL COMMENT '作者',
+    type TINYINT DEFAULT 1 COMMENT '文档类型：1-文档，2-报告，3-合同，4-其他',
+    status TINYINT DEFAULT 0 COMMENT '状态：0-草稿，1-已发布，2-已撤销',
+    file_path VARCHAR(500) NOT NULL COMMENT '文件路径',
+    file_type VARCHAR(50) DEFAULT NULL COMMENT '文件类型：pdf, doc, docx, xls, xlsx, ppt, pptx, txt 等',
+    file_size BIGINT DEFAULT NULL COMMENT '文件大小（字节）',
+    file_url VARCHAR(500) DEFAULT NULL COMMENT '文件访问URL',
+    download_count INT DEFAULT 0 COMMENT '下载次数',
+    publish_time DATETIME DEFAULT NULL COMMENT '发布时间',
+    expire_time DATETIME DEFAULT NULL COMMENT '过期时间',
+    keywords VARCHAR(200) DEFAULT NULL COMMENT '关键词，用逗号分隔',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_title (title),
+    KEY idx_type (type),
+    KEY idx_status (status),
+    KEY idx_file_type (file_type),
+    KEY idx_publish_time (publish_time),
+    KEY idx_deleted (deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文档管理表';
+
+-- ============================================================
 -- 插入测试数据
 -- ============================================================
 INSERT INTO sys_notice (title, content, author, type, status, publish_time, create_time, update_time) VALUES
