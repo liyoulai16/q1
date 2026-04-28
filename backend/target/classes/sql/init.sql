@@ -33,6 +33,39 @@ CREATE TABLE sys_user (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
 
 -- ============================================================
+-- 创建通知公告表 sys_notice
+-- ============================================================
+DROP TABLE IF EXISTS sys_notice;
+
+CREATE TABLE sys_notice (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    title VARCHAR(200) NOT NULL COMMENT '公告标题',
+    content TEXT COMMENT '公告内容',
+    author VARCHAR(50) DEFAULT NULL COMMENT '发布人',
+    type TINYINT DEFAULT 1 COMMENT '公告类型：1-通知，2-公告，3-新闻',
+    status TINYINT DEFAULT 0 COMMENT '状态：0-草稿，1-已发布，2-已撤销',
+    publish_time DATETIME DEFAULT NULL COMMENT '发布时间',
+    expire_time DATETIME DEFAULT NULL COMMENT '过期时间',
+    link_url VARCHAR(500) DEFAULT NULL COMMENT '跳转链接',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_title (title),
+    KEY idx_type (type),
+    KEY idx_status (status),
+    KEY idx_publish_time (publish_time),
+    KEY idx_deleted (deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知公告表';
+
+-- ============================================================
+-- 插入测试数据
+-- ============================================================
+INSERT INTO sys_notice (title, content, author, type, status, publish_time, create_time, update_time) VALUES
+('系统升级通知', '尊敬的用户：\n\n为了提升系统性能和用户体验，我们计划于2024年5月1日凌晨2:00-4:00进行系统升级维护。\n\n在此期间，系统将暂停服务，请您提前做好相关工作安排，避免影响您的正常使用。\n\n升级完成后，系统将新增以下功能：\n1. 通知公告模块优化\n2. 页面加载速度提升\n3. 安全漏洞修复\n\n如有任何问题，请联系系统管理员。\n\n感谢您的理解与支持！', '系统管理员', 1, 1, NOW(), NOW(), NOW()),
+('关于加强网络安全的公告', '各位同事：\n\n近期发现部分用户存在弱密码、共享账号等安全隐患，为保障系统安全，现做出以下规定：\n\n1. 所有用户必须在一周内修改密码，密码长度不少于8位，包含大小写字母和数字\n2. 禁止多人共享同一账号\n3. 连续5次登录失败将锁定账号30分钟\n4. 发现异常登录请及时联系管理员\n\n请大家严格遵守，共同维护系统安全。', '安全管理部', 2, 1, NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY),
+('新员工入职培训安排', '各位新入职员工：\n\n欢迎加入我们的团队！为帮助大家尽快熟悉公司环境和工作流程，现将入职培训安排如下：\n\n培训时间：2024年5月10日 上午9:00-12:00\n培训地点：会议室A\n培训内容：\n- 公司规章制度介绍\n- 系统使用培训\n- 安全意识教育\n\n请准时参加，如有特殊情况请提前请假。', '人力资源部', 1, 1, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 5 DAY);
+
+-- ============================================================
 -- 使用说明
 -- ============================================================
 -- 1. 执行此脚本创建数据库和表

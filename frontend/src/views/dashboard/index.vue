@@ -170,20 +170,28 @@
             <template #header>
               <div class="card-header">
                 <span class="card-title">系统公告</span>
-                <el-button type="primary" text>更多</el-button>
+                <el-button type="primary" text @click="handleViewAllNotices">更多</el-button>
               </div>
             </template>
             
             <div class="notice-list">
               <div
-                v-for="(notice, index) in notices"
-                :key="index"
-                class="notice-item"
+                v-if="notices.length === 0"
+                class="notice-empty"
               >
-                <div class="notice-dot" :class="notice.type"></div>
+                <span>暂无公告</span>
+              </div>
+              <div
+                v-else
+                v-for="(notice, index) in notices"
+                :key="notice.id || index"
+                class="notice-item"
+                @click="handleNoticeClick(notice)"
+              >
+                <div class="notice-dot" :class="getTypeClass(notice.type)"></div>
                 <div class="notice-content">
                   <div class="notice-title">{{ notice.title }}</div>
-                  <div class="notice-time">{{ notice.time }}</div>
+                  <div class="notice-time">{{ formatNoticeTime(notice.publishTime || notice.createTime) }}</div>
                 </div>
               </div>
             </div>
@@ -195,10 +203,11 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import dayjs from 'dayjs'
+import { getLatestNotices } from '@/api/notice'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -253,24 +262,72 @@ const activities = ref([
 
 const shortcuts = ref([
   { name: '发起审批', icon: 'Edit', color: '#409eff', path: '/approval/create' },
-  { name: '查看公告', icon: 'Bell', color: '#67c23a', path: '/notice' },
+  { name: '查看公告', icon: 'Bell', color: '#67c23a', path: '/office/notice' },
   { name: '文档管理', icon: 'Folder', color: '#e6a23c', path: '/document' },
   { name: '日程安排', icon: 'Calendar', color: '#f56c6c', path: '/schedule' },
   { name: '通讯录', icon: 'Phone', color: '#909399', path: '/contacts' },
   { name: '个人设置', icon: 'Setting', color: '#409eff', path: '/settings' }
 ])
 
-const notices = ref([
-  { title: '关于2024年劳动节放假安排的通知', time: '今天 09:00', type: 'important' },
-  { title: '公司新员工入职培训安排', time: '昨天 14:30', type: 'normal' },
-  { title: '办公系统升级维护通知', time: '3天前', type: 'warning' }
-])
+const notices = ref([])
+
+const getTypeClass = (type) => {
+  const typeMap = {
+    1: 'normal',
+    2: 'important',
+    3: 'warning'
+  }
+  return typeMap[type] || 'normal'
+}
+
+const formatNoticeTime = (time) => {
+  if (!time) return ''
+  const now = dayjs()
+  const noticeTime = dayjs(time)
+  const diffHours = now.diff(noticeTime, 'hour')
+  const diffDays = now.diff(noticeTime, 'day')
+  
+  if (diffHours < 24 && noticeTime.isSame(now, 'day')) {
+    return noticeTime.format('HH:mm')
+  } else if (diffDays === 1) {
+    return `昨天 ${noticeTime.format('HH:mm')}`
+  } else if (diffDays < 7) {
+    return `${diffDays}天前`
+  } else {
+    return noticeTime.format('MM-DD')
+  }
+}
+
+const fetchLatestNotices = async () => {
+  try {
+    const res = await getLatestNotices(5)
+    if (res.code === 200) {
+      notices.value = res.data || []
+    }
+  } catch (error) {
+    console.error('获取最新公告失败', error)
+  }
+}
 
 const handleShortcut = (shortcut) => {
   if (shortcut.path) {
     router.push(shortcut.path)
   }
 }
+
+const handleNoticeClick = (notice) => {
+  if (notice.id) {
+    router.push(`/office/notice/${notice.id}`)
+  }
+}
+
+const handleViewAllNotices = () => {
+  router.push('/office/notice')
+}
+
+onMounted(() => {
+  fetchLatestNotices()
+})
 </script>
 
 <style lang="scss" scoped>

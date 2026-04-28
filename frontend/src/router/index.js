@@ -42,6 +42,18 @@ const routes = [
         name: 'UserManagement',
         component: () => import('@/views/system/user/index.vue'),
         meta: { title: '用户管理', requiresAuth: true }
+      },
+      {
+        path: 'office/notice',
+        name: 'NoticeManagement',
+        component: () => import('@/views/office/notice/index.vue'),
+        meta: { title: '通知公告', requiresAuth: true }
+      },
+      {
+        path: 'office/notice/:id',
+        name: 'NoticeDetail',
+        component: () => import('@/views/office/notice/detail.vue'),
+        meta: { title: '公告详情', requiresAuth: true }
       }
     ]
   }
