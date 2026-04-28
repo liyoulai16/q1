@@ -31,6 +31,8 @@ public class User implements Serializable {
     
     private Integer status;
     
+    private Integer role;
+    
     @TableLogic
     private Integer deleted;
     

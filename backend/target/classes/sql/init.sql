@@ -23,12 +23,14 @@ CREATE TABLE sys_user (
     phone VARCHAR(20) DEFAULT NULL COMMENT '手机号',
     avatar VARCHAR(255) DEFAULT NULL COMMENT '头像URL',
     status TINYINT DEFAULT 1 COMMENT '状态：1-正常，0-禁用',
+    role TINYINT DEFAULT 1 COMMENT '角色：1-普通用户，2-管理员',
     deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     UNIQUE KEY uk_username (username),
     UNIQUE KEY uk_email (email),
     KEY idx_status (status),
+    KEY idx_role (role),
     KEY idx_deleted (deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
 

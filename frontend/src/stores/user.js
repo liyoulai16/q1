@@ -14,6 +14,8 @@ export const useUserStore = defineStore('user', () => {
   const avatar = computed(() => userInfo.value?.avatar || '')
   const email = computed(() => userInfo.value?.email || '')
   const phone = computed(() => userInfo.value?.phone || '')
+  const role = computed(() => userInfo.value?.role || 1)
+  const isAdmin = computed(() => role.value === 2)
 
   async function handleLogin(loginForm) {
     try {
@@ -90,6 +92,8 @@ export const useUserStore = defineStore('user', () => {
     avatar,
     email,
     phone,
+    role,
+    isAdmin,
     handleLogin,
     handleLogout,
     fetchUserInfo,

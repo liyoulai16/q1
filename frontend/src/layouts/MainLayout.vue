@@ -96,6 +96,10 @@
             
             <template #dropdown>
               <el-dropdown-menu>
+                <el-dropdown-item command="switchToUser">
+                  <el-icon><UserFilled /></el-icon>
+                  进入用户端
+                </el-dropdown-item>
                 <el-dropdown-item command="profile">
                   <el-icon><User /></el-icon>
                   个人中心
@@ -141,6 +145,9 @@ const toggleCollapse = () => {
 
 const handleCommand = async (command) => {
   switch (command) {
+    case 'switchToUser':
+      router.push('/user/home')
+      break
     case 'profile':
       router.push('/profile')
       break

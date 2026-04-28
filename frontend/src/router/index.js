@@ -15,9 +15,36 @@ const routes = [
     meta: { title: '注册', requiresAuth: false }
   },
   {
+    path: '/user',
+    component: () => import('@/layouts/UserLayout.vue'),
+    redirect: '/user/home',
+    meta: { title: '用户端', requiresAuth: true },
+    children: [
+      {
+        path: 'home',
+        name: 'UserHome',
+        component: () => import('@/views/user/home/index.vue'),
+        meta: { title: '首页', requiresAuth: true }
+      },
+      {
+        path: 'notice',
+        name: 'UserNoticeList',
+        component: () => import('@/views/user/notice/index.vue'),
+        meta: { title: '公告通知', requiresAuth: true }
+      },
+      {
+        path: 'notice/:id',
+        name: 'UserNoticeDetail',
+        component: () => import('@/views/user/notice/detail.vue'),
+        meta: { title: '公告详情', requiresAuth: true }
+      }
+    ]
+  },
+  {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     redirect: '/dashboard',
+    meta: { title: '管理端', requiresAuth: true, requiresAdmin: true },
     children: [
       {
         path: 'dashboard',
@@ -79,9 +106,18 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth && !token) {
     next({ name: 'Login', query: { redirect: to.fullPath } })
   } else if ((to.name === 'Login' || to.name === 'Register') && token) {
-    next({ name: 'Dashboard' })
+    if (userStore.isAdmin) {
+      next({ name: 'Dashboard' })
+    } else {
+      next({ name: 'UserHome' })
+    }
   } else {
-    next()
+    const parentRequiresAdmin = to.matched.some(record => record.meta.requiresAdmin)
+    if (parentRequiresAdmin && !userStore.isAdmin) {
+      next({ name: 'UserHome' })
+    } else {
+      next()
+    }
   }
 })
 

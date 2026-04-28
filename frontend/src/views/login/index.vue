@@ -107,7 +107,10 @@ const handleLogin = async () => {
       try {
         const success = await userStore.handleLogin(loginForm)
         if (success) {
-          const redirect = route.query.redirect || '/dashboard'
+          let redirect = route.query.redirect
+          if (!redirect) {
+            redirect = userStore.isAdmin ? '/dashboard' : '/user/home'
+          }
           router.push(redirect)
         }
       } catch (error) {
