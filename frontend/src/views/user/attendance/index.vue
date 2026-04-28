@@ -370,6 +370,8 @@ const handleCheckIn = async () => {
     if (res.code === 200) {
       ElMessage.success('签到成功！')
       await fetchTodayAttendance()
+      await fetchMonthAttendance()
+      await fetchStatistics()
     }
   } catch (error) {
     console.error('签到失败', error)
@@ -398,6 +400,8 @@ const handleCheckOut = async () => {
     if (res.code === 200) {
       ElMessage.success('签退成功！')
       await fetchTodayAttendance()
+      await fetchMonthAttendance()
+      await fetchStatistics()
     }
   } catch (error) {
     console.error('签退失败', error)
