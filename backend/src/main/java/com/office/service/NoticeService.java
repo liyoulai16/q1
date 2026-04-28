@@ -28,4 +28,14 @@ public interface NoticeService extends IService<Notice> {
     void publishNotice(Long id);
     
     void revokeNotice(Long id);
+    
+    Page<Notice> queryDeletedNotices(NoticeQueryDTO queryDTO);
+    
+    void restoreNotice(Long id);
+    
+    void restoreNotices(List<Long> ids);
+    
+    void permanentDeleteNotice(Long id);
+    
+    void permanentDeleteNotices(List<Long> ids);
 }

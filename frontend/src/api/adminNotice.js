@@ -59,3 +59,41 @@ export function revokeNotice(id) {
     method: 'post'
   })
 }
+
+export function getDeletedNotices(params) {
+  return request({
+    url: '/admin/notices/recycle',
+    method: 'get',
+    params
+  })
+}
+
+export function restoreNotice(id) {
+  return request({
+    url: `/admin/notices/${id}/restore`,
+    method: 'post'
+  })
+}
+
+export function restoreNotices(ids) {
+  return request({
+    url: '/admin/notices/restore',
+    method: 'post',
+    data: { ids }
+  })
+}
+
+export function permanentDeleteNotice(id) {
+  return request({
+    url: `/admin/notices/${id}/permanent`,
+    method: 'delete'
+  })
+}
+
+export function permanentDeleteNotices(ids) {
+  return request({
+    url: '/admin/notices/permanent-delete',
+    method: 'post',
+    data: { ids }
+  })
+}

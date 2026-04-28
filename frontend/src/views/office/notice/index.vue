@@ -30,7 +30,7 @@
             <el-option label="新闻" :value="3" />
           </el-select>
         </el-form-item>
-        <el-form-item label="状态">
+        <el-form-item v-if="!isRecycleMode" label="状态">
           <el-select
             v-model="searchForm.status"
             placeholder="请选择状态"
@@ -52,8 +52,24 @@
     <el-card shadow="hover" class="table-card">
       <template #header>
         <div class="card-header">
-          <span class="card-title">公告列表</span>
-          <el-button type="primary" :icon="Plus" @click="handleAdd">新增公告</el-button>
+          <span class="card-title">{{ isRecycleMode ? '回收站' : '公告列表' }}</span>
+          <div class="header-buttons">
+            <el-button
+              :type="isRecycleMode ? 'danger' : 'default'"
+              :icon="Delete"
+              @click="toggleRecycleMode"
+            >
+              回收站
+            </el-button>
+            <el-button
+              v-if="!isRecycleMode"
+              type="primary"
+              :icon="Plus"
+              @click="handleAdd"
+            >
+              新增公告
+            </el-button>
+          </div>
         </div>
       </template>
 
@@ -83,16 +99,16 @@
           </template>
         </el-table-column>
         <el-table-column prop="author" label="作者" width="120" />
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column v-if="!isRecycleMode" prop="status" label="状态" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" effect="dark">
               {{ getStatusName(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="publishTime" label="发布时间" width="180">
+        <el-table-column prop="updateTime" label="操作时间" width="180">
           <template #default="scope">
-            {{ formatTime(scope.row.publishTime || scope.row.createTime) }}
+            {{ formatTime(scope.row.updateTime || scope.row.createTime) }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="320" fixed="right" align="center">
@@ -105,24 +121,30 @@
               >
                 查看
               </el-button>
-              <el-button
-                v-if="scope.row.status === 0"
-                type="success"
-                size="small"
-                @click="handlePublish(scope.row)"
-              >
-                发布
-              </el-button>
-              <el-button
-                v-if="scope.row.status === 1"
-                type="warning"
-                size="small"
-                @click="handleRevoke(scope.row)"
-              >
-                撤销
-              </el-button>
-              <el-button type="primary" size="small" @click="handleEdit(scope.row)">编辑</el-button>
-              <el-button type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
+              <template v-if="!isRecycleMode">
+                <el-button
+                  v-if="scope.row.status === 0"
+                  type="success"
+                  size="small"
+                  @click="handlePublish(scope.row)"
+                >
+                  发布
+                </el-button>
+                <el-button
+                  v-if="scope.row.status === 1"
+                  type="warning"
+                  size="small"
+                  @click="handleRevoke(scope.row)"
+                >
+                  撤销
+                </el-button>
+                <el-button type="primary" size="small" @click="handleEdit(scope.row)">编辑</el-button>
+                <el-button type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
+              </template>
+              <template v-else>
+                <el-button type="success" size="small" @click="handleRestore(scope.row)">恢复</el-button>
+                <el-button type="danger" size="small" @click="handlePermanentDelete(scope.row)">永久删除</el-button>
+              </template>
             </div>
           </template>
         </el-table-column>
@@ -271,7 +293,8 @@ import {
   Plus,
   User,
   Calendar,
-  Link
+  Link,
+  Delete
 } from '@element-plus/icons-vue'
 import {
   getNotices,
@@ -279,10 +302,17 @@ import {
   updateNotice,
   deleteNotice,
   publishNotice,
-  revokeNotice
+  revokeNotice,
+  getDeletedNotices,
+  restoreNotice,
+  restoreNotices,
+  permanentDeleteNotice,
+  permanentDeleteNotices
 } from '@/api/adminNotice'
+import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
+const userStore = useUserStore()
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -292,6 +322,7 @@ const noticeFormRef = ref(null)
 const selectedIds = ref([])
 const currentEditNotice = ref(null)
 const currentNotice = ref({})
+const isRecycleMode = ref(false)
 
 const isEdit = computed(() => currentEditNotice.value !== null)
 const dialogTitle = computed(() => isEdit.value ? '编辑公告' : '新增公告')
@@ -385,6 +416,12 @@ const formatTime = (time) => {
   })
 }
 
+const toggleRecycleMode = () => {
+  isRecycleMode.value = !isRecycleMode.value
+  pagination.currentPage = 1
+  fetchNotices()
+}
+
 const fetchNotices = async () => {
   loading.value = true
   try {
@@ -393,7 +430,9 @@ const fetchNotices = async () => {
       pageNum: pagination.currentPage,
       pageSize: pagination.pageSize
     }
-    const res = await getNotices(params)
+    const res = isRecycleMode.value
+      ? await getDeletedNotices(params)
+      : await getNotices(params)
     if (res.code === 200) {
       noticeList.value = res.data.records || []
       pagination.total = res.data.total || 0
@@ -435,13 +474,23 @@ const handleCurrentChange = (page) => {
   fetchNotices()
 }
 
+const getDefaultAuthor = () => {
+  return userStore.nickname || userStore.username || '系统管理员'
+}
+
+const getDefaultExpireTime = () => {
+  const now = new Date()
+  now.setDate(now.getDate() + 1)
+  return now
+}
+
 const resetNoticeForm = () => {
   noticeForm.title = ''
   noticeForm.content = ''
-  noticeForm.author = ''
+  noticeForm.author = getDefaultAuthor()
   noticeForm.type = 1
   noticeForm.status = 0
-  noticeForm.expireTime = null
+  noticeForm.expireTime = getDefaultExpireTime()
   noticeForm.linkUrl = ''
   currentEditNotice.value = null
 }
@@ -514,7 +563,7 @@ const handleSubmit = async () => {
 
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm(`确定要删除公告 "${row.title}" 吗？`, '提示', {
+    await ElMessageBox.confirm(`确定要删除公告 "${row.title}" 吗？删除后可在回收站恢复。`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -530,6 +579,52 @@ const handleDelete = async (row) => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('删除公告失败', error)
+      ElMessage.error('删除失败')
+    }
+  }
+}
+
+const handleRestore = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确定要恢复公告 "${row.title}" 吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'success'
+    })
+
+    const res = await restoreNotice(row.id)
+    if (res.code === 200) {
+      ElMessage.success('恢复成功')
+      fetchNotices()
+    } else {
+      ElMessage.error(res.message || '恢复失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('恢复公告失败', error)
+      ElMessage.error('恢复失败')
+    }
+  }
+}
+
+const handlePermanentDelete = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确定要永久删除公告 "${row.title}" 吗？此操作不可恢复！`, '警告', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'error'
+    })
+
+    const res = await permanentDeleteNotice(row.id)
+    if (res.code === 200) {
+      ElMessage.success('永久删除成功')
+      fetchNotices()
+    } else {
+      ElMessage.error(res.message || '删除失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('永久删除公告失败', error)
       ElMessage.error('删除失败')
     }
   }
@@ -638,6 +733,11 @@ onMounted(() => {
         font-size: 18px;
         font-weight: 600;
         color: #333;
+      }
+
+      .header-buttons {
+        display: flex;
+        gap: 10px;
       }
     }
 

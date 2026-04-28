@@ -204,4 +204,87 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice>
         update(updateWrapper);
         log.info("撤销公告成功，ID: {}", id);
     }
+
+    @Override
+    public Page<Notice> queryDeletedNotices(NoticeQueryDTO queryDTO) {
+        Page<Notice> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
+        
+        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Notice::getDeleted, 1);
+        
+        if (StringUtils.hasText(queryDTO.getTitle())) {
+            queryWrapper.like(Notice::getTitle, queryDTO.getTitle());
+        }
+        if (StringUtils.hasText(queryDTO.getAuthor())) {
+            queryWrapper.like(Notice::getAuthor, queryDTO.getAuthor());
+        }
+        if (queryDTO.getType() != null) {
+            queryWrapper.eq(Notice::getType, queryDTO.getType());
+        }
+        
+        queryWrapper.orderByDesc(Notice::getUpdateTime);
+        
+        return baseMapper.selectPage(page, queryWrapper);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void restoreNotice(Long id) {
+        LambdaUpdateWrapper<Notice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(Notice::getId, id)
+                .eq(Notice::getDeleted, 1)
+                .set(Notice::getDeleted, 0)
+                .set(Notice::getUpdateTime, LocalDateTime.now());
+        
+        int rows = baseMapper.update(null, updateWrapper);
+        if (rows == 0) {
+            throw new BusinessException("公告不存在或未删除");
+        }
+        
+        log.info("恢复公告成功，ID: {}", id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void restoreNotices(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("公告ID列表不能为空");
+        }
+        
+        LambdaUpdateWrapper<Notice> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.in(Notice::getId, ids)
+                .eq(Notice::getDeleted, 1)
+                .set(Notice::getDeleted, 0)
+                .set(Notice::getUpdateTime, LocalDateTime.now());
+        
+        baseMapper.update(null, updateWrapper);
+        log.info("批量恢复公告成功，IDs: {}", ids);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void permanentDeleteNotice(Long id) {
+        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Notice::getId, id)
+                .eq(Notice::getDeleted, 1);
+        
+        Notice notice = baseMapper.selectOne(queryWrapper);
+        if (notice == null) {
+            throw new BusinessException("公告不存在或未删除");
+        }
+        
+        baseMapper.deleteById(id);
+        log.info("永久删除公告成功，ID: {}", id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void permanentDeleteNotices(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("公告ID列表不能为空");
+        }
+        
+        baseMapper.deleteBatchIds(ids);
+        log.info("批量永久删除公告成功，IDs: {}", ids);
+    }
 }
