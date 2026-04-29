@@ -154,6 +154,45 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         return member != null;
     }
 
+    private void addTaskMemberSafely(Long taskId, Long userId, Integer role) {
+        LambdaQueryWrapper<TaskMember> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(TaskMember::getTaskId, taskId)
+                .eq(TaskMember::getUserId, userId);
+        TaskMember existingMember = taskMemberMapper.selectOne(queryWrapper);
+        
+        if (existingMember != null) {
+            if (existingMember.getDeleted() == 1) {
+                LambdaUpdateWrapper<TaskMember> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(TaskMember::getId, existingMember.getId())
+                        .set(TaskMember::getDeleted, 0)
+                        .set(TaskMember::getRole, role != null ? role : 2)
+                        .set(TaskMember::getUpdateTime, LocalDateTime.now());
+                taskMemberMapper.update(null, updateWrapper);
+                log.info("恢复任务成员成功，任务ID: {}, 用户ID: {}", taskId, userId);
+            } else {
+                if (role != null && !role.equals(existingMember.getRole())) {
+                    LambdaUpdateWrapper<TaskMember> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(TaskMember::getId, existingMember.getId())
+                            .set(TaskMember::getRole, role)
+                            .set(TaskMember::getUpdateTime, LocalDateTime.now());
+                    taskMemberMapper.update(null, updateWrapper);
+                }
+                log.info("任务成员已存在，跳过插入，任务ID: {}, 用户ID: {}", taskId, userId);
+            }
+        } else {
+            TaskMember member = new TaskMember();
+            member.setTaskId(taskId);
+            member.setUserId(userId);
+            member.setRole(role != null ? role : 2);
+            member.setJoinTime(LocalDateTime.now());
+            member.setDeleted(0);
+            member.setCreateTime(LocalDateTime.now());
+            member.setUpdateTime(LocalDateTime.now());
+            taskMemberMapper.insert(member);
+            log.info("添加任务成员成功，任务ID: {}, 用户ID: {}", taskId, userId);
+        }
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void createTask(CreateTaskDTO createTaskDTO, Long creatorId) {
@@ -178,40 +217,20 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         
         save(task);
         
-        TaskMember creatorMember = new TaskMember();
-        creatorMember.setTaskId(task.getId());
-        creatorMember.setUserId(creatorId);
-        creatorMember.setRole(1);
-        creatorMember.setJoinTime(LocalDateTime.now());
-        creatorMember.setDeleted(0);
-        creatorMember.setCreateTime(LocalDateTime.now());
-        creatorMember.setUpdateTime(LocalDateTime.now());
-        taskMemberMapper.insert(creatorMember);
+        addTaskMemberSafely(task.getId(), creatorId, 1);
         
         if (createTaskDTO.getMemberIds() != null && !createTaskDTO.getMemberIds().isEmpty()) {
-            for (Long memberId : createTaskDTO.getMemberIds()) {
+            java.util.Set<Long> uniqueMemberIds = new java.util.HashSet<>(createTaskDTO.getMemberIds());
+            for (Long memberId : uniqueMemberIds) {
                 if (!memberId.equals(creatorId)) {
-                    TaskMember member = new TaskMember();
-                    member.setTaskId(task.getId());
-                    member.setUserId(memberId);
-                    member.setRole(2);
-                    member.setJoinTime(LocalDateTime.now());
-                    member.setDeleted(0);
-                    member.setCreateTime(LocalDateTime.now());
-                    member.setUpdateTime(LocalDateTime.now());
-                    taskMemberMapper.insert(member);
+                    addTaskMemberSafely(task.getId(), memberId, 2);
                 }
             }
         }
         
         if (createTaskDTO.getResponsibleUserId() != null 
                 && !createTaskDTO.getResponsibleUserId().equals(creatorId)) {
-            LambdaUpdateWrapper<TaskMember> updateWrapper = new LambdaUpdateWrapper<>();
-            updateWrapper.eq(TaskMember::getTaskId, task.getId())
-                    .eq(TaskMember::getUserId, createTaskDTO.getResponsibleUserId())
-                    .set(TaskMember::getRole, 1)
-                    .set(TaskMember::getUpdateTime, LocalDateTime.now());
-            taskMemberMapper.update(null, updateWrapper);
+            addTaskMemberSafely(task.getId(), createTaskDTO.getResponsibleUserId(), 1);
         }
         
         addTaskProgress(task.getId(), creatorId, 1, "创建任务", null, null, null, null);

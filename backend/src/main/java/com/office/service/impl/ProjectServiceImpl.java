@@ -493,7 +493,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project>
     @Override
     public List<Task> getProjectTasks(Long projectId, Long currentUserId, boolean isAdmin) {
         LambdaQueryWrapper<Task> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Task::getParentId, projectId)
+        queryWrapper.eq(Task::getProjectId, projectId)
                 .eq(Task::getDeleted, 0)
                 .orderByDesc(Task::getPriority, Task::getCreateTime);
         
@@ -509,7 +509,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project>
         }
         
         LambdaQueryWrapper<Task> taskWrapper = new LambdaQueryWrapper<>();
-        taskWrapper.eq(Task::getParentId, projectId)
+        taskWrapper.eq(Task::getProjectId, projectId)
                 .eq(Task::getDeleted, 0);
         List<Task> tasks = taskMapper.selectList(taskWrapper);
         
