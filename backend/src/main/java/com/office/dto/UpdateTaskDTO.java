@@ -13,6 +13,8 @@ public class UpdateTaskDTO {
     
     private String description;
     
+    private Long projectId;
+    
     private Integer priority;
     
     private Integer status;

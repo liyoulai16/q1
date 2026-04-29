@@ -191,6 +191,7 @@ CREATE TABLE sys_task (
     title VARCHAR(200) NOT NULL COMMENT '任务标题',
     description TEXT COMMENT '任务描述',
     creator_id BIGINT NOT NULL COMMENT '创建人ID',
+    project_id BIGINT DEFAULT NULL COMMENT '项目ID',
     priority TINYINT DEFAULT 2 COMMENT '优先级：1-低，2-中，3-高，4-紧急',
     status TINYINT DEFAULT 1 COMMENT '状态：1-待开始，2-进行中，3-已完成，4-已取消，5-已暂停',
     progress INT DEFAULT 0 COMMENT '进度（0-100）',
@@ -203,6 +204,7 @@ CREATE TABLE sys_task (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     KEY idx_title (title),
     KEY idx_creator_id (creator_id),
+    KEY idx_project_id (project_id),
     KEY idx_priority (priority),
     KEY idx_status (status),
     KEY idx_parent_id (parent_id),
@@ -256,6 +258,79 @@ CREATE TABLE sys_task_progress (
     KEY idx_deleted (deleted),
     KEY idx_create_time (create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='任务进展记录表';
+
+-- ============================================================
+-- 创建项目表 sys_project
+-- ============================================================
+DROP TABLE IF EXISTS sys_project;
+
+CREATE TABLE sys_project (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    name VARCHAR(200) NOT NULL COMMENT '项目名称',
+    description TEXT COMMENT '项目描述',
+    creator_id BIGINT NOT NULL COMMENT '创建人ID',
+    logo VARCHAR(500) DEFAULT NULL COMMENT '项目Logo URL',
+    status TINYINT DEFAULT 1 COMMENT '状态：1-待开始，2-进行中，3-已完成，4-已取消，5-已暂停',
+    progress INT DEFAULT 0 COMMENT '进度（0-100）',
+    start_time DATETIME DEFAULT NULL COMMENT '开始时间',
+    end_time DATETIME DEFAULT NULL COMMENT '预计结束时间',
+    actual_end_time DATETIME DEFAULT NULL COMMENT '实际结束时间',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_name (name),
+    KEY idx_creator_id (creator_id),
+    KEY idx_status (status),
+    KEY idx_deleted (deleted),
+    KEY idx_start_time (start_time),
+    KEY idx_end_time (end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目表';
+
+-- ============================================================
+-- 创建项目成员表 sys_project_member
+-- ============================================================
+DROP TABLE IF EXISTS sys_project_member;
+
+CREATE TABLE sys_project_member (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    project_id BIGINT NOT NULL COMMENT '项目ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    role TINYINT DEFAULT 2 COMMENT '角色：1-负责人，2-参与者，3-观察者',
+    join_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '加入时间',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_project_user (project_id, user_id),
+    KEY idx_project_id (project_id),
+    KEY idx_user_id (user_id),
+    KEY idx_role (role),
+    KEY idx_deleted (deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目成员表';
+
+-- ============================================================
+-- 创建项目进展记录表 sys_project_progress
+-- ============================================================
+DROP TABLE IF EXISTS sys_project_progress;
+
+CREATE TABLE sys_project_progress (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    project_id BIGINT NOT NULL COMMENT '项目ID',
+    user_id BIGINT NOT NULL COMMENT '操作人ID',
+    action_type TINYINT NOT NULL COMMENT '操作类型：1-创建，2-更新，3-状态变更，4-进度更新，5-添加成员，6-移除成员，7-评论，8-推进项目',
+    action_content TEXT COMMENT '操作内容',
+    old_status TINYINT DEFAULT NULL COMMENT '旧状态',
+    new_status TINYINT DEFAULT NULL COMMENT '新状态',
+    old_progress INT DEFAULT NULL COMMENT '旧进度',
+    new_progress INT DEFAULT NULL COMMENT '新进度',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_project_id (project_id),
+    KEY idx_user_id (user_id),
+    KEY idx_action_type (action_type),
+    KEY idx_deleted (deleted),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='项目进展记录表';
 
 -- ============================================================
 -- 使用说明

@@ -23,6 +23,8 @@ public class Task implements Serializable {
     
     private Long creatorId;
     
+    private Long projectId;
+    
     private Integer priority;
     
     private Integer status;

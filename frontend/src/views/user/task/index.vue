@@ -59,6 +59,21 @@
             @keyup.enter="handleSearch"
           />
         </el-form-item>
+        <el-form-item label="项目">
+          <el-select
+            v-model="searchForm.projectId"
+            placeholder="请选择项目"
+            clearable
+            style="width: 140px"
+          >
+            <el-option 
+              v-for="project in projectList" 
+              :key="project.id" 
+              :label="project.name" 
+              :value="project.id" 
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="优先级">
           <el-select
             v-model="searchForm.priority"
@@ -111,7 +126,7 @@
         :data="taskList"
         style="width: 100%"
       >
-        <el-table-column prop="title" label="任务标题" min-width="200">
+        <el-table-column prop="title" label="任务标题" min-width="180">
           <template #default="scope">
             <span
               class="task-title"
@@ -121,21 +136,26 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="priority" label="优先级" width="100" align="center">
+        <el-table-column prop="projectName" label="所属项目" width="140">
+          <template #default="scope">
+            <span>{{ getProjectName(scope.row.projectId) || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="priority" label="优先级" width="90" align="center">
           <template #default="scope">
             <el-tag :type="getPriorityTagType(scope.row.priority)" effect="dark" size="small">
               {{ getPriorityName(scope.row.priority) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column prop="status" label="状态" width="90" align="center">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)" effect="dark" size="small">
               {{ getStatusName(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="progress" label="进度" width="150">
+        <el-table-column prop="progress" label="进度" width="140">
           <template #default="scope">
             <div class="progress-wrapper">
               <el-progress 
@@ -206,6 +226,16 @@
             placeholder="请输入任务标题"
             clearable
           />
+        </el-form-item>
+        <el-form-item label="所属项目">
+          <el-select v-model="taskForm.projectId" placeholder="请选择所属项目" clearable style="width: 100%">
+            <el-option 
+              v-for="project in projectList" 
+              :key="project.id" 
+              :label="project.name" 
+              :value="project.id" 
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="描述">
           <el-input
@@ -296,6 +326,7 @@
       <div class="task-detail" v-if="currentTask">
         <el-descriptions :column="3" border size="small">
           <el-descriptions-item label="任务标题">{{ currentTask.title }}</el-descriptions-item>
+          <el-descriptions-item label="所属项目">{{ getProjectName(currentTask.projectId) || '无' }}</el-descriptions-item>
           <el-descriptions-item label="优先级">
             <el-tag :type="getPriorityTagType(currentTask.priority)" effect="dark" size="small">
               {{ getPriorityName(currentTask.priority) }}
@@ -315,7 +346,7 @@
             />
           </el-descriptions-item>
           <el-descriptions-item label="截止时间">{{ formatTime(currentTask.endTime) }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间" :span="3">{{ formatTime(currentTask.createTime) }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间" :span="2">{{ formatTime(currentTask.createTime) }}</el-descriptions-item>
           <el-descriptions-item label="任务描述" :span="3">{{ currentTask.description || '暂无描述' }}</el-descriptions-item>
         </el-descriptions>
 
@@ -370,6 +401,9 @@ import {
   getTaskProgress,
   getTaskStatistics
 } from '@/api/task'
+import {
+  getProjects as getProjectList
+} from '@/api/project'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
@@ -384,6 +418,7 @@ const advanceFormRef = ref(null)
 const currentEditTask = ref(null)
 const currentTask = ref({})
 const taskProgressList = ref([])
+const projectList = ref([])
 
 const taskStats = ref({
   total: 0,
@@ -397,6 +432,7 @@ const dialogTitle = computed(() => isEdit.value ? '编辑任务' : '新建任务
 
 const searchForm = reactive({
   title: '',
+  projectId: null,
   priority: null,
   status: null
 })
@@ -412,6 +448,7 @@ const taskList = ref([])
 const taskForm = reactive({
   title: '',
   description: '',
+  projectId: null,
   priority: 2,
   status: 1,
   progress: 0,
@@ -516,6 +553,23 @@ const getActionTypeTagType = (actionType) => {
   return actionMap[actionType] || 'info'
 }
 
+const getProjectName = (projectId) => {
+  if (!projectId) return ''
+  const project = projectList.value.find(p => p.id === projectId)
+  return project ? project.name : ''
+}
+
+const fetchProjects = async () => {
+  try {
+    const res = await getProjectList({ pageNum: 1, pageSize: 1000 })
+    if (res.code === 200) {
+      projectList.value = res.data.records || []
+    }
+  } catch (error) {
+    console.error('获取项目列表失败', error)
+  }
+}
+
 const formatTime = (time) => {
   if (!time) return '-'
   return new Date(time).toLocaleString('zh-CN', {
@@ -574,6 +628,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   searchForm.title = ''
+  searchForm.projectId = null
   searchForm.priority = null
   searchForm.status = null
   handleSearch()
@@ -592,6 +647,7 @@ const handleCurrentChange = (page) => {
 const resetTaskForm = () => {
   taskForm.title = ''
   taskForm.description = ''
+  taskForm.projectId = null
   taskForm.priority = 2
   taskForm.status = 1
   taskForm.progress = 0
@@ -614,6 +670,7 @@ const handleSubmit = async () => {
         const createData = {
           title: taskForm.title,
           description: taskForm.description,
+          projectId: taskForm.projectId,
           priority: taskForm.priority,
           status: taskForm.status,
           progress: taskForm.progress,
@@ -692,6 +749,7 @@ const disabledDate = (time) => {
 }
 
 onMounted(() => {
+  fetchProjects()
   fetchTasks()
   fetchStatistics()
 })

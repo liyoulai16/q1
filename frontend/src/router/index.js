@@ -39,6 +39,12 @@ const routes = [
         meta: { title: '公告详情', requiresAuth: true }
       },
       {
+        path: 'project',
+        name: 'UserProject',
+        component: () => import('@/views/user/project/index.vue'),
+        meta: { title: '项目管理', requiresAuth: true }
+      },
+      {
         path: 'task',
         name: 'UserTask',
         component: () => import('@/views/user/task/index.vue'),
@@ -99,6 +105,12 @@ const routes = [
         name: 'NoticeDetail',
         component: () => import('@/views/office/notice/detail.vue'),
         meta: { title: '公告详情', requiresAuth: true }
+      },
+      {
+        path: 'office/project',
+        name: 'ProjectManagement',
+        component: () => import('@/views/office/project/index.vue'),
+        meta: { title: '项目管理', requiresAuth: true }
       },
       {
         path: 'office/task',

@@ -5,13 +5,10 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.office.dto.*;
-import com.office.entity.Task;
-import com.office.entity.TaskMember;
-import com.office.entity.TaskProgress;
+import com.office.entity.*;
 import com.office.exception.BusinessException;
-import com.office.mapper.TaskMapper;
-import com.office.mapper.TaskMemberMapper;
-import com.office.mapper.TaskProgressMapper;
+import com.office.mapper.*;
+import com.office.service.ProjectService;
 import com.office.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,6 +29,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
 
     private final TaskMemberMapper taskMemberMapper;
     private final TaskProgressMapper taskProgressMapper;
+    private final ProjectService projectService;
 
     @Override
     public Page<Task> queryTasks(TaskQueryDTO queryDTO, Long currentUserId, boolean isAdmin) {
@@ -54,6 +51,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         }
         if (queryDTO.getCreatorId() != null) {
             queryWrapper.eq(Task::getCreatorId, queryDTO.getCreatorId());
+        }
+        if (queryDTO.getProjectId() != null) {
+            queryWrapper.eq(Task::getProjectId, queryDTO.getProjectId());
         }
         if (queryDTO.getPriority() != null) {
             queryWrapper.eq(Task::getPriority, queryDTO.getPriority());
@@ -105,6 +105,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         
         if (StringUtils.hasText(queryDTO.getTitle())) {
             queryWrapper.like(Task::getTitle, queryDTO.getTitle());
+        }
+        if (queryDTO.getProjectId() != null) {
+            queryWrapper.eq(Task::getProjectId, queryDTO.getProjectId());
         }
         if (queryDTO.getPriority() != null) {
             queryWrapper.eq(Task::getPriority, queryDTO.getPriority());
@@ -213,6 +216,10 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         
         addTaskProgress(task.getId(), creatorId, 1, "创建任务", null, null, null, null);
         
+        if (task.getProjectId() != null) {
+            projectService.calculateProjectProgress(task.getProjectId());
+        }
+        
         log.info("创建任务成功，标题: {}, ID: {}", task.getTitle(), task.getId());
     }
 
@@ -227,6 +234,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
             }
         }
 
+        Long oldProjectId = task.getProjectId();
+
         LambdaUpdateWrapper<Task> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Task::getId, id);
 
@@ -235,6 +244,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         }
         if (updateTaskDTO.getDescription() != null) {
             updateWrapper.set(Task::getDescription, updateTaskDTO.getDescription());
+        }
+        if (updateTaskDTO.getProjectId() != null) {
+            updateWrapper.set(Task::getProjectId, updateTaskDTO.getProjectId());
         }
         if (updateTaskDTO.getPriority() != null) {
             updateWrapper.set(Task::getPriority, updateTaskDTO.getPriority());
@@ -264,6 +276,13 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         
         addTaskProgress(id, currentUserId, 2, "更新任务信息", null, null, null, null);
         
+        if (oldProjectId != null) {
+            projectService.calculateProjectProgress(oldProjectId);
+        }
+        if (updateTaskDTO.getProjectId() != null && !updateTaskDTO.getProjectId().equals(oldProjectId)) {
+            projectService.calculateProjectProgress(updateTaskDTO.getProjectId());
+        }
+        
         log.info("更新任务成功，ID: {}", id);
     }
 
@@ -286,9 +305,15 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
             throw new BusinessException("无权限删除此任务");
         }
         
+        Long projectId = task.getProjectId();
+        
         removeById(id);
         
         addTaskProgress(id, currentUserId, 2, "删除任务", null, null, null, null);
+        
+        if (projectId != null) {
+            projectService.calculateProjectProgress(projectId);
+        }
         
         log.info("删除任务成功，ID: {}", id);
     }
@@ -367,6 +392,10 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
         }
         
         addTaskProgress(taskId, currentUserId, 8, actionContent, oldStatus, newStatus, oldProgress, newProgress);
+        
+        if (task.getProjectId() != null) {
+            projectService.calculateProjectProgress(task.getProjectId());
+        }
         
         log.info("推进任务成功，ID: {}", taskId);
     }
@@ -525,9 +554,16 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void restoreTask(Long id) {
+        Task task = baseMapper.selectDeletedById(id);
+        Long projectId = task != null ? task.getProjectId() : null;
+        
         int rows = baseMapper.restoreById(id);
         if (rows == 0) {
             throw new BusinessException("任务不存在或未删除");
+        }
+        
+        if (projectId != null) {
+            projectService.calculateProjectProgress(projectId);
         }
         
         log.info("恢复任务成功，ID: {}", id);

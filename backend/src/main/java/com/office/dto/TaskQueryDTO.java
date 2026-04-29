@@ -13,6 +13,8 @@ public class TaskQueryDTO {
     
     private Long userId;
     
+    private Long projectId;
+    
     private Integer priority;
     
     private Integer status;

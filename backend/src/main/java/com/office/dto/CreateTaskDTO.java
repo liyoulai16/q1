@@ -1,7 +1,6 @@
 package com.office.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -16,6 +15,8 @@ public class CreateTaskDTO {
     private String title;
     
     private String description;
+    
+    private Long projectId;
     
     private Integer priority = 2;
     
