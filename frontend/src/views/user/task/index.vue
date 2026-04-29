@@ -233,6 +233,7 @@
                 type="datetime"
                 placeholder="选择截止时间"
                 style="width: 100%"
+                :disabled-date="disabledDate"
               />
             </el-form-item>
           </el-col>
@@ -684,6 +685,10 @@ const handleView = async (row) => {
   } catch (error) {
     console.error('获取任务详情失败', error)
   }
+}
+
+const disabledDate = (time) => {
+  return time.getTime() < Date.now() - 8.64e7
 }
 
 onMounted(() => {
