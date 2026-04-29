@@ -39,6 +39,12 @@ const routes = [
         meta: { title: '公告详情', requiresAuth: true }
       },
       {
+        path: 'task',
+        name: 'UserTask',
+        component: () => import('@/views/user/task/index.vue'),
+        meta: { title: '任务管理', requiresAuth: true }
+      },
+      {
         path: 'attendance',
         name: 'UserAttendance',
         component: () => import('@/views/user/attendance/index.vue'),
@@ -93,6 +99,12 @@ const routes = [
         name: 'NoticeDetail',
         component: () => import('@/views/office/notice/detail.vue'),
         meta: { title: '公告详情', requiresAuth: true }
+      },
+      {
+        path: 'office/task',
+        name: 'TaskManagement',
+        component: () => import('@/views/office/task/index.vue'),
+        meta: { title: '任务管理', requiresAuth: true }
       },
       {
         path: 'office/document',

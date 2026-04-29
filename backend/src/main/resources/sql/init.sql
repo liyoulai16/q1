@@ -182,6 +182,82 @@ INSERT INTO sys_notice (title, content, author, type, status, publish_time, crea
 ('新员工入职培训安排', '各位新入职员工：\n\n欢迎加入我们的团队！为帮助大家尽快熟悉公司环境和工作流程，现将入职培训安排如下：\n\n培训时间：2024年5月10日 上午9:00-12:00\n培训地点：会议室A\n培训内容：\n- 公司规章制度介绍\n- 系统使用培训\n- 安全意识教育\n\n请准时参加，如有特殊情况请提前请假。', '人力资源部', 1, 1, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 5 DAY);
 
 -- ============================================================
+-- 创建任务表 sys_task
+-- ============================================================
+DROP TABLE IF EXISTS sys_task;
+
+CREATE TABLE sys_task (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    title VARCHAR(200) NOT NULL COMMENT '任务标题',
+    description TEXT COMMENT '任务描述',
+    creator_id BIGINT NOT NULL COMMENT '创建人ID',
+    priority TINYINT DEFAULT 2 COMMENT '优先级：1-低，2-中，3-高，4-紧急',
+    status TINYINT DEFAULT 1 COMMENT '状态：1-待开始，2-进行中，3-已完成，4-已取消，5-已暂停',
+    progress INT DEFAULT 0 COMMENT '进度（0-100）',
+    start_time DATETIME DEFAULT NULL COMMENT '开始时间',
+    end_time DATETIME DEFAULT NULL COMMENT '预计结束时间',
+    actual_end_time DATETIME DEFAULT NULL COMMENT '实际结束时间',
+    parent_id BIGINT DEFAULT NULL COMMENT '父任务ID（用于子任务）',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_title (title),
+    KEY idx_creator_id (creator_id),
+    KEY idx_priority (priority),
+    KEY idx_status (status),
+    KEY idx_parent_id (parent_id),
+    KEY idx_deleted (deleted),
+    KEY idx_start_time (start_time),
+    KEY idx_end_time (end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='任务表';
+
+-- ============================================================
+-- 创建任务成员表 sys_task_member
+-- ============================================================
+DROP TABLE IF EXISTS sys_task_member;
+
+CREATE TABLE sys_task_member (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    task_id BIGINT NOT NULL COMMENT '任务ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    role TINYINT DEFAULT 2 COMMENT '角色：1-负责人，2-参与者，3-观察者',
+    join_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '加入时间',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_task_user (task_id, user_id),
+    KEY idx_task_id (task_id),
+    KEY idx_user_id (user_id),
+    KEY idx_role (role),
+    KEY idx_deleted (deleted)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='任务成员表';
+
+-- ============================================================
+-- 创建任务进展记录表 sys_task_progress
+-- ============================================================
+DROP TABLE IF EXISTS sys_task_progress;
+
+CREATE TABLE sys_task_progress (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    task_id BIGINT NOT NULL COMMENT '任务ID',
+    user_id BIGINT NOT NULL COMMENT '操作人ID',
+    action_type TINYINT NOT NULL COMMENT '操作类型：1-创建，2-更新，3-状态变更，4-进度更新，5-添加成员，6-移除成员，7-评论，8-推进任务',
+    action_content TEXT COMMENT '操作内容',
+    old_status TINYINT DEFAULT NULL COMMENT '旧状态',
+    new_status TINYINT DEFAULT NULL COMMENT '新状态',
+    old_progress INT DEFAULT NULL COMMENT '旧进度',
+    new_progress INT DEFAULT NULL COMMENT '新进度',
+    deleted TINYINT DEFAULT 0 COMMENT '逻辑删除：1-已删除，0-未删除',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    KEY idx_task_id (task_id),
+    KEY idx_user_id (user_id),
+    KEY idx_action_type (action_type),
+    KEY idx_deleted (deleted),
+    KEY idx_create_time (create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='任务进展记录表';
+
+-- ============================================================
 -- 使用说明
 -- ============================================================
 -- 1. 执行此脚本创建数据库和表

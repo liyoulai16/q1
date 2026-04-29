@@ -110,6 +110,7 @@ const isAdmin = computed(() => {
 
 const navItems = computed(() => [
   { name: '首页', path: '/user/home', icon: 'HomeFilled' },
+  { name: '任务管理', path: '/user/task', icon: 'List' },
   { name: '考勤签到', path: '/user/attendance', icon: 'Clock' },
   { name: '请假管理', path: '/user/leave', icon: 'Document' },
   { name: '公告通知', path: '/user/notice', icon: 'Bell' }

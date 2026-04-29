@@ -48,6 +48,10 @@
             <el-icon><Bell /></el-icon>
             <template #title>通知公告</template>
           </el-menu-item>
+          <el-menu-item index="/office/task">
+            <el-icon><List /></el-icon>
+            <template #title>任务管理</template>
+          </el-menu-item>
           <el-menu-item index="/office/document">
             <el-icon><Folder /></el-icon>
             <template #title>文档管理</template>
